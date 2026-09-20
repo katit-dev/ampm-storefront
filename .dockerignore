@@ -1,0 +1,11 @@
+.git
+.github
+.vscode
+node_modules
+dist
+tmp
+.env
+.env.*
+*.log
+*.pdf
+README.md
