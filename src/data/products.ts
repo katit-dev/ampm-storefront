@@ -1,8 +1,8 @@
 import type { Product } from "@/types/Product";
-import hyaluronicSerum from "@/assets/products/hyaluronic-serum.png";
-import niacinamideSerum from "@/assets/products/niacinamide-serum.png";
+import hyaluronicSerum from "@/assets/products/hyaluronic-serum-bottle.png";
+import niacinamideSerum from "@/assets/products/niacinamide-serum-bottle.png";
 import collagenSerum from "@/assets/products/collagen-serum.png";
-import vitaminCSerum from "@/assets/products/vitamin-c-serum.png";
+import vitaminCSerum from "@/assets/products/vitamin-c-serum-bottle.png";
 import retinolSerum from "@/assets/products/retinol-serum.png";
 import vitaminCAcSerum from "@/assets/products/vitamin-c-ac-serum.png";
 import niacinamideAcSerum from "@/assets/products/niacinamide-ac-serum.png";
