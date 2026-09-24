@@ -3,6 +3,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { FiHeart, FiInstagram, FiMenu, FiSearch, FiShoppingBag, FiUser, FiX } from "react-icons/fi";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import BrandLogo from "@/components/BrandLogo";
+import PicareSignature from "@/components/PicareSignature";
 import CartDrawer from "@/components/CartDrawer";
 import { NAVIGATION } from "@/config/routes.config";
 import { PATHS } from "@/config/paths";
@@ -26,7 +27,7 @@ export default function SiteLayout() {
   return (
     <div className="site-shell">
       <a className="skip-link" href="#main-content">Đi tới nội dung chính</a>
-      <div className="announcement"><span>PaxMoly Vietnam · Chăm sóc da Hàn Quốc</span><span className="announcement__desktop">Serum & Mask Pack · Thông tin hoạt chất rõ ràng</span></div>
+      <div className="announcement"><span className="announcement__primary">PaxMoly Vietnam · Chăm sóc da Hàn Quốc</span><PicareSignature /></div>
       <header className="site-header">
         <div className="site-header__inner container-wide">
           <button className="header-action header-action--menu" type="button" onClick={() => setMenuOpen(true)} aria-label="Mở menu"><FiMenu /></button>
@@ -100,7 +101,7 @@ function Footer() {
       </div>
       <div className="container-wide site-footer__bottom">
         <span>© 2026 PaxMoly Vietnam</span>
-        <span>K-Beauty · Natural · Everyday care</span>
+        <PicareSignature />
       </div>
     </footer>
   );

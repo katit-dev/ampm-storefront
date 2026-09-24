@@ -10,10 +10,12 @@ import {
 } from "react-icons/fi";
 import { Link, useParams } from "react-router-dom";
 import ProductCard from "@/components/ProductCard";
+import ProductReviews from "@/components/ProductReviews";
 import { PATHS } from "@/config/paths";
 import { PRODUCTS } from "@/data/products";
 import { useProduct } from "@/hooks/data/useProductHooks";
 import { addToCartAtom, updateCartQuantityAtom } from "@/stores/cartStore";
+import { getDiscountPercent } from "@/utils/pricing";
 
 const price = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -41,6 +43,10 @@ export default function ProductDetailPage() {
     );
 
   const product = query.data;
+  const discountPercent = getDiscountPercent(
+    product.price,
+    product.compareAtPrice,
+  );
   const related = PRODUCTS.filter(
     (item) => item.category === product.category && item.id !== product.id,
   ).slice(0, 3);
@@ -71,7 +77,21 @@ export default function ProductDetailPage() {
           </p>
           <h1>{product.name}</h1>
           <p className="product-detail__subtitle">{product.shortName}</p>
-          <p className="product-detail__price">{price.format(product.price)}</p>
+          <div className="product-detail__price">
+            <strong>{price.format(product.price)}</strong>
+            {discountPercent && product.compareAtPrice ? (
+              <del
+                aria-label={`Giá gốc ${price.format(product.compareAtPrice)}`}
+              >
+                {price.format(product.compareAtPrice)}
+              </del>
+            ) : null}
+            {discountPercent ? (
+              <span className="product-detail__discount">
+                Tiết kiệm {discountPercent}%
+              </span>
+            ) : null}
+          </div>
           <p className="product-detail__description">{product.description}</p>
 
           <div className="ingredient-row">
@@ -125,7 +145,7 @@ export default function ProductDetailPage() {
             <div>
               <FiShield />
               <span>
-                <strong>Sản phẩm chính hãng</strong>Phân phối bởi Dermacoon
+                <strong>Sản phẩm chính hãng</strong>Phân phối độc quyền bởi Picare
               </span>
             </div>
           </div>
@@ -192,6 +212,8 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </section>
+
+      <ProductReviews key={product.id} product={product} />
 
       <section className="section related-section">
         <div className="container-wide">

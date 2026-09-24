@@ -11,7 +11,11 @@ export interface Product {
   description: string;
   volume: string;
   price: number;
+  sampleSoldCount?: number;
+  sampleBestseller?: boolean;
+  compareAtPrice?: number;
   image: string;
+  cardImageTreatment?: "padded-mask" | "full-mask";
   badge?: string;
   tone: string;
   ingredients: string[];

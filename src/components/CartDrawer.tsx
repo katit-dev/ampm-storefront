@@ -1,7 +1,8 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { Link } from "react-router-dom";
 import { FiMinus, FiPlus, FiShoppingBag, FiTrash2, FiX } from "react-icons/fi";
+import { PATHS } from "@/config/paths";
 import { PRODUCTS } from "@/data/products";
 import {
   cartDrawerOpenAtom,
@@ -17,7 +18,6 @@ const price = new Intl.NumberFormat("vi-VN", {
 });
 
 export default function CartDrawer() {
-  const [checkoutMessage, setCheckoutMessage] = useState("");
   const [open, setOpen] = useAtom(cartDrawerOpenAtom);
   const items = useAtomValue(cartItemsAtom);
   const updateQuantity = useSetAtom(updateCartQuantityAtom);
@@ -85,8 +85,7 @@ export default function CartDrawer() {
                 <div className="cart-summary">
                   <div><span>Tạm tính</span><strong>{price.format(subtotal)}</strong></div>
                   <p>Phí vận chuyển sẽ được tính ở bước thanh toán.</p>
-                  <button type="button" className="button button--primary button--full" onClick={() => setCheckoutMessage("Thanh toán trực tuyến sẽ được kết nối ở giai đoạn tích hợp vận hành.")}>Tiến hành thanh toán</button>
-                  {checkoutMessage ? <p className="cart-summary__notice" role="status">{checkoutMessage}</p> : null}
+                  <Link to={PATHS.CHECKOUT} className="button button--primary button--full" onClick={() => setOpen(false)}>Tiến hành thanh toán</Link>
                   <button type="button" className="button-link" onClick={() => setOpen(false)}>Tiếp tục mua sắm</button>
                 </div>
               </div>

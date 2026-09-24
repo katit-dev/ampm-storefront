@@ -162,6 +162,64 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="section best-seller-section" id="ban-chay">
+        <div className="container-wide">
+          <div className="commerce-heading">
+            <div>
+              <p className="eyebrow">The active edit</p>
+              <h2>Công thức nổi bật.</h2>
+            </div>
+            <Link className="text-link" to={PATHS.SHOP}>
+              Xem trọn bộ <FiArrowRight />
+            </Link>
+          </div>
+          <div className="product-grid">
+            {featured.map((product, index) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                priority={index < 2}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section category-section">
+        <div className="container-wide">
+          <div className="commerce-heading">
+            <div>
+              <p className="eyebrow">The PaxMoly edit</p>
+              <h2>Ba thế giới chăm sóc.</h2>
+            </div>
+            <Link className="text-link" to={PATHS.SHOP}>
+              Khám phá tất cả <FiArrowRight />
+            </Link>
+          </div>
+          <div className="category-cards">
+            {categories.map((category) => (
+              <Link
+                key={category.label}
+                to={category.to}
+                className="category-card"
+                style={
+                  { "--category-tone": category.tone } as React.CSSProperties
+                }
+              >
+                <div>
+                  <span>{category.note}</span>
+                  <h3>{category.label}</h3>
+                  <small>
+                    Khám phá ngay <FiArrowRight />
+                  </small>
+                </div>
+                <img src={category.image} alt="" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="showcase-ticker" aria-label="Hoạt chất nổi bật">
         <div className="showcase-ticker__track">
           {[0, 1].map((group) => (
@@ -221,41 +279,6 @@ export default function HomePage() {
               Khám phá triết lý PaxMoly <FiArrowRight />
             </Link>
           </motion.div>
-        </div>
-      </section>
-
-      <section className="section category-section">
-        <div className="container-wide">
-          <div className="commerce-heading">
-            <div>
-              <p className="eyebrow">The PaxMoly edit</p>
-              <h2>Ba thế giới chăm sóc.</h2>
-            </div>
-            <Link className="text-link" to={PATHS.SHOP}>
-              Khám phá tất cả <FiArrowRight />
-            </Link>
-          </div>
-          <div className="category-cards">
-            {categories.map((category) => (
-              <Link
-                key={category.label}
-                to={category.to}
-                className="category-card"
-                style={
-                  { "--category-tone": category.tone } as React.CSSProperties
-                }
-              >
-                <div>
-                  <span>{category.note}</span>
-                  <h3>{category.label}</h3>
-                  <small>
-                    Khám phá ngay <FiArrowRight />
-                  </small>
-                </div>
-                <img src={category.image} alt="" />
-              </Link>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -340,29 +363,6 @@ export default function HomePage() {
               Xem dòng serum <FiArrowRight />
             </Link>
           </motion.div>
-        </div>
-      </section>
-
-      <section className="section best-seller-section" id="ban-chay">
-        <div className="container-wide">
-          <div className="commerce-heading">
-            <div>
-              <p className="eyebrow">The active edit</p>
-              <h2>Những công thức được yêu thích.</h2>
-            </div>
-            <Link className="text-link" to={PATHS.SHOP}>
-              Xem trọn bộ <FiArrowRight />
-            </Link>
-          </div>
-          <div className="product-grid">
-            {featured.map((product, index) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                priority={index < 2}
-              />
-            ))}
-          </div>
         </div>
       </section>
 

@@ -29,3 +29,5 @@ coverage/
 
 # Project-local temporary files
 tmp/
+
+.vercel
