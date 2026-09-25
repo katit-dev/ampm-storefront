@@ -114,9 +114,6 @@ export default function HomePage() {
               src={PRODUCTS[1].image}
               alt="Hyaluronic Acid serum"
             />
-            <div className="brand-hero__seal">
-              <strong>15%</strong>
-            </div>
           </motion.div>
         </div>
         <div

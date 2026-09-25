@@ -2066,7 +2066,7 @@ input:focus-visible {
   align-items: center;
   padding: 0 11px;
   color: white;
-  background: var(--brown);
+  background: #b21b26;
   font-family: "Montserrat", sans-serif;
   font-size: 0.65rem;
   font-weight: 700;
@@ -3103,7 +3103,6 @@ input:focus-visible {
   font-weight: 600;
 }
 
-.sample-reviews__field input,
 .sample-reviews__field textarea {
   width: 100%;
   padding: 12px 14px;
@@ -3119,7 +3118,6 @@ input:focus-visible {
   resize: vertical;
 }
 
-.sample-reviews__field input:focus-visible,
 .sample-reviews__field textarea:focus-visible {
   outline: 2px solid var(--green-dark);
   outline-offset: 2px;
@@ -3352,6 +3350,12 @@ input:focus-visible {
   font-weight: 400;
 }
 
+.checkout-field .checkout-field__error {
+  color: #b21b26;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
 .checkout-field input,
 .checkout-field textarea {
   width: 100%;
@@ -3378,6 +3382,11 @@ input:focus-visible {
 .checkout-field input:focus,
 .checkout-field textarea:focus {
   border-color: var(--green-dark);
+}
+
+.checkout-field input[aria-invalid="true"],
+.checkout-field input[aria-invalid="true"]:focus {
+  border-color: #b21b26;
 }
 
 .checkout-delivery {
@@ -3923,41 +3932,6 @@ input:focus-visible {
   transform: rotate(90deg);
 }
 
-.brand-hero__seal {
-  position: absolute;
-  z-index: 5;
-  top: 13%;
-  right: 4%;
-  display: grid;
-  place-content: center;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--brown);
-  text-align: center;
-  animation: seal-breathe 4.8s ease-in-out infinite;
-}
-
-.brand-hero__seal strong,
-.brand-hero__seal span {
-  display: block;
-}
-
-.brand-hero__seal strong {
-  font-family: "Montserrat", sans-serif;
-  font-size: 1.55rem;
-  line-height: 1;
-}
-
-.brand-hero__seal span {
-  margin-top: 4px;
-  font-size: 0.48rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .brand-hero__footer {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -4152,16 +4126,6 @@ input:focus-visible {
   }
 }
 
-@keyframes seal-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.06);
-  }
-}
-
 @media (max-width: 1120px) {
   .brand-hero__grid {
     grid-template-columns: minmax(0, 0.95fr) minmax(440px, 1.05fr);
@@ -4276,11 +4240,6 @@ input:focus-visible {
   .brand-hero__product--right {
     width: 38%;
     height: 50%;
-  }
-
-  .brand-hero__seal {
-    width: 82px;
-    height: 82px;
   }
 
   .brand-hero__microcopy--side {

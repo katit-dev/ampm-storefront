@@ -33,7 +33,6 @@ const MASK_SAMPLES: SampleReview[] = [
 
 export default function ProductReviews({ product }: { product: Product }) {
   const [selectedRating, setSelectedRating] = useState(0);
-  const [name, setName] = useState("");
   const [comment, setComment] = useState("");
   const [localReviews, setLocalReviews] = useState<LocalReview[]>(() => readLocalReviews(product.id));
   const [status, setStatus] = useState("");
@@ -48,11 +47,11 @@ export default function ProductReviews({ product }: { product: Product }) {
       return;
     }
     const review: LocalReview = {
-      id: Date.now(), rating: selectedRating, name: name.trim().slice(0, 60),
-      title: `Đánh giá của ${name.trim().slice(0, 60)}`,
+      id: Date.now(), rating: selectedRating, name: "Ẩn danh",
+      title: "Đánh giá ẩn danh",
       comment: comment.trim().slice(0, 1000),
     };
-    if (!review.name || !review.comment) return;
+    if (!review.comment) return;
     const updated = [review, ...localReviews];
     try {
       localStorage.setItem(`paxmoly-reviews-${product.id}`, JSON.stringify(updated));
@@ -61,7 +60,6 @@ export default function ProductReviews({ product }: { product: Product }) {
       return;
     }
     setLocalReviews(updated);
-    setName("");
     setComment("");
     setSelectedRating(0);
     setStatus("Đã thêm đánh giá trên trình duyệt này.");
@@ -81,7 +79,7 @@ export default function ProductReviews({ product }: { product: Product }) {
         <div className="sample-reviews__overview">
           <div className="sample-reviews__score">
             <h3>Điểm từ đánh giá đang hiển thị</h3>
-            <div><strong>{average}</strong><span><span aria-hidden="true">★★★★★</span><small>{reviews.length} đánh giá ({localReviews.length} cục bộ, {samples.length} mẫu)</small></span></div>
+            <div><strong>{average}</strong><span><span aria-hidden="true">★★★★★</span><small>{reviews.length} đánh giá</small></span></div>
             <p>Có bao gồm nội dung minh họa; không phải điểm đánh giá công khai.</p>
           </div>
 
@@ -94,7 +92,6 @@ export default function ProductReviews({ product }: { product: Product }) {
                 </button>
               ))}
             </div>
-            <label className="sample-reviews__field">Tên hiển thị<input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} required placeholder="Tên của bạn" /></label>
             <label className="sample-reviews__field">Nội dung đánh giá<textarea value={comment} onChange={(event) => setComment(event.target.value)} maxLength={1000} required rows={3} placeholder="Cảm nhận của bạn về sản phẩm" /></label>
             <button className="sample-reviews__submit" type="submit">Gửi đánh giá</button>
             <p role="status">{status || "Không lưu trên máy chủ; chỉ bạn thấy đánh giá này trên trình duyệt hiện tại."}</p>
