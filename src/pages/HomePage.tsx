@@ -9,6 +9,7 @@ import {
 } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import ProductCard from "@/components/ProductCard";
+import PreviewEditableText from "@/components/PreviewEditableText";
 import { PATHS } from "@/config/paths";
 import { PRODUCTS } from "@/data/products";
 
@@ -50,6 +51,7 @@ export default function HomePage() {
 
   return (
     <>
+      {import.meta.env.DEV ? <aside className="preview-editor-hint" aria-label="Chế độ xem trước nội dung">Bản xem trước · Nhấp đúp vào chữ để sửa · Refresh để đặt lại</aside> : null}
       <section className="brand-hero">
         <div
           className="brand-hero__glow brand-hero__glow--one"
@@ -66,11 +68,11 @@ export default function HomePage() {
             animate={reduceMotion ? {} : { opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            <p className="brand-hero__kicker">PaxMoly · Active Series</p>
+            <p className="brand-hero__kicker"><PreviewEditableText copyKey="hero-kicker">PaxMoly · Active Series</PreviewEditableText></p>
             <h1>
-              Đẹp theo
+              <PreviewEditableText copyKey="hero-title-one">Đẹp theo</PreviewEditableText>
               <br />
-              <em>cách riêng.</em>
+              <em><PreviewEditableText copyKey="hero-title-two">cách riêng.</PreviewEditableText></em>
             </h1>
             <div className="brand-hero__actions">
               <Link
@@ -120,9 +122,9 @@ export default function HomePage() {
           className="container-wide brand-hero__footer"
           aria-label="Giá trị thương hiệu"
         >
-          <span>01 — Công thức rõ ràng</span>
-          <span>02 — Chăm sóc có chủ đích</span>
-          <span>03 — Vẻ đẹp tự nhiên</span>
+          <span><PreviewEditableText copyKey="hero-value-one">01 — Công thức rõ ràng</PreviewEditableText></span>
+          <span><PreviewEditableText copyKey="hero-value-two">02 — Chăm sóc có chủ đích</PreviewEditableText></span>
+          <span><PreviewEditableText copyKey="hero-value-three">03 — Vẻ đẹp tự nhiên</PreviewEditableText></span>
         </div>
       </section>
 
@@ -131,29 +133,29 @@ export default function HomePage() {
           <article>
             <FiTruck />
             <div>
-              <strong>Giao hàng toàn quốc</strong>
-              <span>Phí hiển thị khi thanh toán</span>
+              <strong><PreviewEditableText copyKey="assurance-shipping-title">Giao hàng toàn quốc</PreviewEditableText></strong>
+              <span><PreviewEditableText copyKey="assurance-shipping-note">Phí hiển thị khi thanh toán</PreviewEditableText></span>
             </div>
           </article>
           <article>
             <FiShield />
             <div>
-              <strong>Sản phẩm chính hãng</strong>
-              <span>Nhập khẩu từ Hàn Quốc</span>
+              <strong><PreviewEditableText copyKey="assurance-authentic-title">Sản phẩm chính hãng</PreviewEditableText></strong>
+              <span><PreviewEditableText copyKey="assurance-authentic-note">Nhập khẩu từ Hàn Quốc</PreviewEditableText></span>
             </div>
           </article>
           <article>
             <FiRefreshCw />
             <div>
-              <strong>Thông tin rõ ràng</strong>
-              <span>Thành phần và nồng độ hoạt chất</span>
+              <strong><PreviewEditableText copyKey="assurance-information-title">Thông tin rõ ràng</PreviewEditableText></strong>
+              <span><PreviewEditableText copyKey="assurance-information-note">Thành phần và nồng độ hoạt chất</PreviewEditableText></span>
             </div>
           </article>
           <article>
             <FiDroplet />
             <div>
-              <strong>Tư vấn theo làn da</strong>
-              <span>Chọn đúng hoạt chất</span>
+              <strong><PreviewEditableText copyKey="assurance-advice-title">Tư vấn theo làn da</PreviewEditableText></strong>
+              <span><PreviewEditableText copyKey="assurance-advice-note">Chọn đúng hoạt chất</PreviewEditableText></span>
             </div>
           </article>
         </div>
@@ -163,8 +165,8 @@ export default function HomePage() {
         <div className="container-wide">
           <div className="commerce-heading">
             <div>
-              <p className="eyebrow">The active edit</p>
-              <h2>Công thức nổi bật.</h2>
+              <p className="eyebrow"><PreviewEditableText copyKey="featured-eyebrow">The active edit</PreviewEditableText></p>
+              <h2><PreviewEditableText copyKey="featured-title">Công thức nổi bật.</PreviewEditableText></h2>
             </div>
             <Link className="text-link" to={PATHS.SHOP}>
               Xem trọn bộ <FiArrowRight />
@@ -186,8 +188,8 @@ export default function HomePage() {
         <div className="container-wide">
           <div className="commerce-heading">
             <div>
-              <p className="eyebrow">The PaxMoly edit</p>
-              <h2>Ba thế giới chăm sóc.</h2>
+              <p className="eyebrow"><PreviewEditableText copyKey="categories-eyebrow">The PaxMoly edit</PreviewEditableText></p>
+              <h2><PreviewEditableText copyKey="categories-title">Ba thế giới chăm sóc.</PreviewEditableText></h2>
             </div>
             <Link className="text-link" to={PATHS.SHOP}>
               Khám phá tất cả <FiArrowRight />
@@ -204,8 +206,8 @@ export default function HomePage() {
                 }
               >
                 <div>
-                  <span>{category.note}</span>
-                  <h3>{category.label}</h3>
+                  <span><PreviewEditableText copyKey={`category-note-${category.label}`}>{category.note}</PreviewEditableText></span>
+                  <h3><PreviewEditableText copyKey={`category-title-${category.label}`}>{category.label}</PreviewEditableText></h3>
                   <small>
                     Khám phá ngay <FiArrowRight />
                   </small>
@@ -259,18 +261,16 @@ export default function HomePage() {
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.75, delay: reduceMotion ? 0 : 0.1 }}
           >
-            <p className="eyebrow">Beauty in clarity</p>
+            <p className="eyebrow"><PreviewEditableText copyKey="story-eyebrow">Beauty in clarity</PreviewEditableText></p>
             <h2>
-              Không che phủ.
+              <PreviewEditableText copyKey="story-title-one">Không che phủ.</PreviewEditableText>
               <br />
-              Không phức tạp.
+              <PreviewEditableText copyKey="story-title-two">Không phức tạp.</PreviewEditableText>
               <br />
-              <em>Chỉ đủ để da tỏa sáng.</em>
+              <em><PreviewEditableText copyKey="story-title-three">Chỉ đủ để da tỏa sáng.</PreviewEditableText></em>
             </h2>
             <p>
-              Chúng tôi đặt từng hoạt chất vào đúng vai trò của nó. Nồng độ dễ
-              hiểu, kết cấu dễ dùng và một thiết kế đủ tĩnh để bạn lắng nghe làn
-              da.
+              <PreviewEditableText copyKey="story-description">Chúng tôi đặt từng hoạt chất vào đúng vai trò của nó. Nồng độ dễ hiểu, kết cấu dễ dùng và một thiết kế đủ tĩnh để bạn lắng nghe làn da.</PreviewEditableText>
             </p>
             <Link className="text-link" to={PATHS.SHOP}>
               Khám phá triết lý PaxMoly <FiArrowRight />
@@ -338,15 +338,14 @@ export default function HomePage() {
               ease: [0.22, 1, 0.36, 1],
             }}
           >
-            <p className="eyebrow">Dòng Active Serum</p>
+            <p className="eyebrow"><PreviewEditableText copyKey="serum-eyebrow">Dòng Active Serum</PreviewEditableText></p>
             <h2 id="serum-showcase-title">
-              Mỗi nhu cầu da,
+              <PreviewEditableText copyKey="serum-title-one">Mỗi nhu cầu da,</PreviewEditableText>
               <br />
-              một công thức rõ ràng.
+              <PreviewEditableText copyKey="serum-title-two">một công thức rõ ràng.</PreviewEditableText>
             </h2>
             <p>
-              Chọn theo hoạt chất và tình trạng da. Mỗi công thức đều có nồng
-              độ, công dụng và hướng dẫn sử dụng cụ thể.
+              <PreviewEditableText copyKey="serum-description">Chọn theo hoạt chất và tình trạng da. Mỗi công thức đều có nồng độ, công dụng và hướng dẫn sử dụng cụ thể.</PreviewEditableText>
             </p>
             <div className="serum-showcase__actives">
               <span>15% Niacinamide</span>
@@ -367,9 +366,9 @@ export default function HomePage() {
         <div className="container-wide">
           <div className="commerce-heading commerce-heading--center">
             <div>
-              <p className="eyebrow">Chọn theo nhu cầu da</p>
-              <h2>Da bạn đang cần gì?</h2>
-              <p>Chọn vấn đề da để xem hoạt chất và sản phẩm phù hợp.</p>
+              <p className="eyebrow"><PreviewEditableText copyKey="concern-eyebrow">Chọn theo nhu cầu da</PreviewEditableText></p>
+              <h2><PreviewEditableText copyKey="concern-title">Da bạn đang cần gì?</PreviewEditableText></h2>
+              <p><PreviewEditableText copyKey="concern-description">Chọn vấn đề da để xem hoạt chất và sản phẩm phù hợp.</PreviewEditableText></p>
             </div>
           </div>
           <div className="concern-grid">
@@ -396,15 +395,14 @@ export default function HomePage() {
       <section className="bundle-banner">
         <div className="container-wide bundle-banner__inner">
           <div className="bundle-banner__copy">
-            <p className="eyebrow">Chăm sóc hằng tuần</p>
+            <p className="eyebrow"><PreviewEditableText copyKey="mask-eyebrow">Chăm sóc hằng tuần</PreviewEditableText></p>
             <h2>
-              Chọn mặt nạ
+              <PreviewEditableText copyKey="mask-title-one">Chọn mặt nạ</PreviewEditableText>
               <br />
-              theo nhu cầu da
+              <PreviewEditableText copyKey="mask-title-two">theo nhu cầu da</PreviewEditableText>
             </h2>
             <p>
-              Cấp ẩm, làm dịu hoặc chăm sóc độ săn chắc. Chọn loại mặt nạ phù
-              hợp với tình trạng da hiện tại.
+              <PreviewEditableText copyKey="mask-description">Cấp ẩm, làm dịu hoặc chăm sóc độ săn chắc. Chọn loại mặt nạ phù hợp với tình trạng da hiện tại.</PreviewEditableText>
             </p>
             <Link
               className="button button--light"
@@ -424,10 +422,10 @@ export default function HomePage() {
       <section className="newsletter newsletter--commerce">
         <div className="container-wide newsletter__inner">
           <div>
-            <p className="eyebrow">Thông tin từ PaxMoly</p>
-            <h2>Cập nhật sản phẩm mới.</h2>
+            <p className="eyebrow"><PreviewEditableText copyKey="newsletter-eyebrow">Thông tin từ PaxMoly</PreviewEditableText></p>
+            <h2><PreviewEditableText copyKey="newsletter-title">Cập nhật sản phẩm mới.</PreviewEditableText></h2>
             <span>
-              Đăng ký để nhận thông tin sản phẩm và hướng dẫn sử dụng.
+              <PreviewEditableText copyKey="newsletter-description">Đăng ký để nhận thông tin sản phẩm và hướng dẫn sử dụng.</PreviewEditableText>
             </span>
           </div>
           <form

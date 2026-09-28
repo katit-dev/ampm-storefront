@@ -5007,3 +5007,33 @@ input:focus-visible {
     height: 300px;
   }
 }
+.preview-editable {
+  border-radius: 2px;
+  cursor: text;
+}
+
+.preview-editable:hover,
+.preview-editable:focus-visible {
+  outline: 1px dashed currentColor;
+  outline-offset: 3px;
+}
+
+.preview-editable.is-editing {
+  outline: 2px solid var(--green-dark);
+  outline-offset: 4px;
+  background: rgba(124, 188, 34, 0.09);
+}
+
+.preview-editor-hint {
+  position: fixed;
+  z-index: 50;
+  right: 18px;
+  bottom: 18px;
+  max-width: min(360px, calc(100vw - 36px));
+  padding: 10px 14px;
+  color: white;
+  background: var(--brown);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
