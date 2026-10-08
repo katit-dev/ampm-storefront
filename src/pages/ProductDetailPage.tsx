@@ -10,6 +10,7 @@ import {
 } from "react-icons/fi";
 import { Link, useParams } from "react-router-dom";
 import ProductCard from "@/components/ProductCard";
+import ProductFormulaTabs from "@/components/ProductFormulaTabs";
 import ProductReviews from "@/components/ProductReviews";
 import { PATHS } from "@/config/paths";
 import { PRODUCTS } from "@/data/products";
@@ -160,23 +161,7 @@ export default function ProductDetailPage() {
           ACTIVE FORMULA
         </span>
         <div className="container-wide formula-story__grid">
-          <div className="formula-story__copy">
-            <p className="eyebrow">Inside the formula · {product.volume}</p>
-            <h2>
-              Một hoạt chất chính.
-              <br />
-              <em>Một mục tiêu rõ ràng.</em>
-            </h2>
-            <p>{product.description}</p>
-            <div className="formula-story__ingredients">
-              {product.ingredients.map((ingredient, index) => (
-                <span key={ingredient}>
-                  <small>0{index + 1}</small>
-                  {ingredient}
-                </span>
-              ))}
-            </div>
-          </div>
+          <ProductFormulaTabs key={product.id} product={product} />
           <div className="formula-story__visual">
             <div className="formula-story__orbit" aria-hidden="true" />
             <img
