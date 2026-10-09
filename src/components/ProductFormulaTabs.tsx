@@ -1,5 +1,5 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { FiCheck } from "react-icons/fi";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { FiCheck, FiChevronDown } from "react-icons/fi";
 import type { Product } from "@/types/Product";
 
 const FORMULA_TABS = [
@@ -33,6 +33,91 @@ export default function ProductFormulaTabs({ product }: { product: Product }) {
   const [activeTab, setActiveTab] = useState<FormulaTabId>("overview");
   const id = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [highlightedOption, setHighlightedOption] = useState(0);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+  const activeIndex = FORMULA_TABS.findIndex((tab) => tab.id === activeTab);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    function closeOutside(event: Event) {
+      if (
+        event.target instanceof Node &&
+        !mobileNavRef.current?.contains(event.target)
+      ) {
+        setIsMobileMenuOpen(false);
+      }
+    }
+
+    const mobileQuery = window.matchMedia("(max-width: 620px)");
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (!event.matches) setIsMobileMenuOpen(false);
+    }
+
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    mobileQuery.addEventListener("change", closeOnDesktop);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+      mobileQuery.removeEventListener("change", closeOnDesktop);
+    };
+  }, [isMobileMenuOpen]);
+
+  function selectMobileOption(index: number) {
+    setActiveTab(FORMULA_TABS[index].id);
+    setIsMobileMenuOpen(false);
+    mobileTriggerRef.current?.focus({ preventScroll: true });
+  }
+
+  function handleMobileKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowUp":
+        event.preventDefault();
+        setHighlightedOption(
+          isMobileMenuOpen
+            ? Math.max(
+                0,
+                Math.min(
+                  FORMULA_TABS.length - 1,
+                  highlightedOption + (event.key === "ArrowDown" ? 1 : -1),
+                ),
+              )
+            : activeIndex,
+        );
+        setIsMobileMenuOpen(true);
+        break;
+      case "Home":
+      case "End":
+        event.preventDefault();
+        setHighlightedOption(
+          event.key === "Home" ? 0 : FORMULA_TABS.length - 1,
+        );
+        setIsMobileMenuOpen(true);
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        if (isMobileMenuOpen) {
+          selectMobileOption(highlightedOption);
+        } else {
+          setHighlightedOption(activeIndex);
+          setIsMobileMenuOpen(true);
+        }
+        break;
+      case "Escape":
+        event.preventDefault();
+        setIsMobileMenuOpen(false);
+        break;
+      case "Tab":
+        setIsMobileMenuOpen(false);
+        break;
+    }
+  }
 
   function handleTabKeyDown(
     event: KeyboardEvent<HTMLButtonElement>,
@@ -134,6 +219,59 @@ export default function ProductFormulaTabs({ product }: { product: Product }) {
 
   return (
     <div className="formula-story__copy">
+      <div className="formula-story__mobile-nav" ref={mobileNavRef}>
+        <span className="formula-story__mobile-label">Thông tin sản phẩm</span>
+        <button
+          ref={mobileTriggerRef}
+          className="formula-story__mobile-trigger"
+          type="button"
+          role="combobox"
+          aria-label="Thông tin sản phẩm"
+          aria-haspopup="listbox"
+          aria-expanded={isMobileMenuOpen}
+          aria-controls={`${id}-mobile-options`}
+          aria-activedescendant={
+            isMobileMenuOpen
+              ? `${id}-${FORMULA_TABS[highlightedOption].id}-option`
+              : undefined
+          }
+          onClick={() => {
+            setHighlightedOption(activeIndex);
+            setIsMobileMenuOpen(!isMobileMenuOpen);
+          }}
+          onKeyDown={handleMobileKeyDown}
+        >
+          <span>{FORMULA_TABS[activeIndex].label}</span>
+          <FiChevronDown aria-hidden="true" />
+        </button>
+        {isMobileMenuOpen && (
+          <div
+            id={`${id}-mobile-options`}
+            className="formula-story__mobile-options"
+            role="listbox"
+            aria-label="Thông tin sản phẩm"
+          >
+            {FORMULA_TABS.map((tab, index) => (
+              <button
+                key={tab.id}
+                id={`${id}-${tab.id}-option`}
+                className="formula-story__mobile-option"
+                type="button"
+                role="option"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`${id}-${tab.id}-panel`}
+                data-highlighted={highlightedOption === index}
+                tabIndex={-1}
+                onPointerMove={() => setHighlightedOption(index)}
+                onClick={() => selectMobileOption(index)}
+              >
+                <span>{tab.label}</span>
+                {activeTab === tab.id && <FiCheck aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <div
         className="formula-story__tabs"
         role="tablist"
