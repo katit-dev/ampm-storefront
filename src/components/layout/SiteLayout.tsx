@@ -5,6 +5,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import BrandLogo from "@/components/BrandLogo";
 import PicareSignature from "@/components/PicareSignature";
 import CartDrawer from "@/components/CartDrawer";
+import FloatingSupport from "@/components/FloatingSupport";
 import { NAVIGATION } from "@/config/routes.config";
 import { PATHS } from "@/config/paths";
 import { cartCountAtom, cartDrawerOpenAtom } from "@/stores/cartStore";
@@ -13,6 +14,7 @@ export default function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const cartCount = useAtomValue(cartCountAtom);
+  const cartOpen = useAtomValue(cartDrawerOpenAtom);
   const setCartOpen = useSetAtom(cartDrawerOpenAtom);
 
   useEffect(() => {
@@ -69,6 +71,7 @@ export default function SiteLayout() {
       <main id="main-content"><Outlet /></main>
       <Footer />
       <CartDrawer />
+      {!menuOpen && !cartOpen && <FloatingSupport />}
     </div>
   );
 }
