@@ -11,9 +11,8 @@ import {
 import { Link, useParams } from "react-router-dom";
 import ProductCard from "@/components/ProductCard";
 import ProductFormulaTabs from "@/components/ProductFormulaTabs";
-import ProductReviews from "@/components/ProductReviews";
 import { PATHS } from "@/config/paths";
-import { PRODUCTS } from "@/data/products";
+import { useProducts } from "@/hooks/data/useProductHooks";
 import { useProduct } from "@/hooks/data/useProductHooks";
 import { addToCartAtom, updateCartQuantityAtom } from "@/stores/cartStore";
 import { getDiscountPercent } from "@/utils/pricing";
@@ -25,6 +24,7 @@ const price = new Intl.NumberFormat("vi-VN", {
 });
 
 export default function ProductDetailPage() {
+  const catalog = useProducts();
   const { slug } = useParams();
   const query = useProduct(slug);
   const [quantity, setQuantity] = useState(1);
@@ -33,6 +33,7 @@ export default function ProductDetailPage() {
 
   if (query.isLoading)
     return <div className="detail-loading" aria-label="Đang tải sản phẩm" />;
+  if (query.isError) return <div className="empty-state empty-state--page" role="alert"><h1>Không thể tải sản phẩm</h1><button className="button button--outline" onClick={() => void query.refetch()}>Thử lại</button></div>;
   if (!query.data)
     return (
       <div className="empty-state empty-state--page">
@@ -48,7 +49,7 @@ export default function ProductDetailPage() {
     product.price,
     product.compareAtPrice,
   );
-  const related = PRODUCTS.filter(
+  const related = (catalog.data || []).filter(
     (item) => item.category === product.category && item.id !== product.id,
   ).slice(0, 3);
   const handleAdd = () => {
@@ -178,27 +179,7 @@ export default function ProductDetailPage() {
         </div>
       </section>
 
-      <section className="ritual-strip" aria-label="Nghi thức sử dụng">
-        <div className="container-wide ritual-strip__grid">
-          <div>
-            <span>01</span>
-            <strong>Chuẩn bị</strong>
-            <small>Làm sạch và cân bằng da.</small>
-          </div>
-          <div>
-            <span>02</span>
-            <strong>Chạm nhẹ</strong>
-            <small>Dùng lượng vừa đủ, vỗ đều.</small>
-          </div>
-          <div>
-            <span>03</span>
-            <strong>Lắng nghe</strong>
-            <small>Quan sát làn da qua từng ngày.</small>
-          </div>
-        </div>
-      </section>
 
-      <ProductReviews key={product.id} product={product} />
 
       <section className="section related-section">
         <div className="container-wide">

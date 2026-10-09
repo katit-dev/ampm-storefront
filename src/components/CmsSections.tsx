@@ -1,0 +1,55 @@
+import { useState } from "react";
+import { FiArrowRight } from "react-icons/fi";
+import CmsLink from "./CmsLink";
+import FlashSaleCountdown from "./FlashSaleCountdown";
+import { subscribeNewsletter, type CmsItem } from "@/hooks/data/useCmsContent";
+import "./cms-content.css";
+import { vercelBannerLayouts } from "@/config/vercel-banner-layouts";
+export function CmsBanner({ item, module = "banners" }: { item: CmsItem | null | undefined; module?: string }) {
+  const image = item?.imageUrl || item?.bannerImageUrl;
+  if (!item || !image) return null;
+  const layout = vercelBannerLayouts[image.split("?")[0].split("/").pop() || ""];
+  return <section className="cms-banner" data-cms-record={item.id} data-cms-module={module}><img src={image} alt={item.imageAlt || item.bannerImageAlt || ""} />
+    {item.buttonLabel && item.buttonLinkUrl && <CmsLink className={`button button--${layout?.variant || "primary"} cms-banner__button${layout ? " cms-banner__button--vercel" : ""}`} style={layout ? { left: layout.left, top: layout.top, bottom: "auto" } : undefined} to={item.buttonLinkUrl} openInNewTab={item.openInNewTab}>{item.buttonLabel}<FiArrowRight aria-hidden="true" /></CmsLink>}
+  </section>;
+}
+export function CmsFlashSales({ items = [] }: { items?: CmsItem[] }) {
+  const [now, setNow] = useState(Date.now);
+  return <>{items.filter(item => item.showAfterEnd || now < Date.parse(item.endsAt || "")).map(item => <section key={item.id} className="section flash-sale-section" id={`flash-sale-${item.id}`} data-cms-record={item.id} data-cms-module="flashSales">
+    <div className="container-wide commerce-heading"><div><p className="eyebrow">{item.subtitle}</p><h2>{item.title}</h2></div>
+      <FlashSaleCountdown startsAt={item.startsAt} endsAt={item.endsAt} showDigits={item.showCountdown !== false} onTick={setNow} />
+      {item.buttonLabel && item.buttonLinkUrl && <CmsLink className="text-link" to={item.buttonLinkUrl} openInNewTab={item.openInNewTab}>{item.buttonLabel}<FiArrowRight /></CmsLink>}
+    </div>
+  </section>)}</>;
+}
+export function CmsSkinNeeds({ section, items = [] }: { section?: CmsItem | null; items?: CmsItem[] }) {
+  if (!section || !items.length) return null;
+  return <section className="section category-section skin-needs-section" id="nhu-cau-lan-da"><div className="container-wide">
+    <div className="commerce-heading commerce-heading--center"><h2>{section.title}</h2></div>
+    <div className="skin-needs-grid">{items.map(item => <CmsLink key={item.id} data-cms-record={item.id} to={item.linkUrl || "#"} openInNewTab={item.openInNewTab} className="skin-need-card">
+      {item.imageUrl && <div className="skin-need-card__media"><img src={item.imageUrl} alt={item.imageAlt || ""} loading="lazy" /></div>}
+      <div className="skin-need-card__body"><h3>{item.title}</h3><span>{section.linkLabel}<FiArrowRight aria-hidden="true" /></span></div>
+    </CmsLink>)}</div>
+  </div></section>;
+}
+export function CmsNewsletter({ item }: { item: CmsItem | null | undefined }) {
+  const [email, setEmail] = useState("");
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
+  if (!item) return null;
+  return <section className="newsletter newsletter--commerce" aria-labelledby="newsletter-title"><div className="container-wide newsletter__inner">
+    <div className="newsletter__copy"><h2 id="newsletter-title">{item.titleLine1}<br />{item.titleLine2}</h2><p>{item.description}</p></div>
+    <form className="newsletter__form" onSubmit={async event => {
+      event.preventDefault(); if (pending) return;
+      setPending(true); setMessage(""); setFailed(false);
+      try { const result = await subscribeNewsletter(email.trim()); setMessage(result.message || item.successMessage || "Đăng ký thành công."); setEmail(""); }
+      catch { setFailed(true); setMessage(item.errorMessage || "Chưa đăng ký được. Vui lòng thử lại."); }
+      finally { setPending(false); }
+    }}>
+      <label className="newsletter__label" htmlFor="newsletter-email">Địa chỉ email</label>
+      <div className="newsletter__fields"><input id="newsletter-email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder={item.inputPlaceholder || ""} autoComplete="email" required disabled={pending} /><button type="submit" disabled={pending}>{pending ? "Đang đăng ký…" : item.buttonLabel}</button></div>
+      {message && <p className="newsletter__status" role={failed ? "alert" : "status"}>{message}</p>}
+    </form>
+  </div></section>;
+}

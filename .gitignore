@@ -29,5 +29,12 @@ coverage/
 
 # Project-local temporary files
 tmp/
+output/image-tools/
 
 .vercel
+
+# Local catalog sources and asset preparation tools
+/output/
+/docs/
+/scripts/
+/paxmoly.xlsx

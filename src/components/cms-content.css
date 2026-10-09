@@ -1,0 +1,7 @@
+.cms-banner { position: relative; width: 100%; max-width: none; margin: 0; padding: 0; }
+.cms-banner > img { display: block; width: 100%; height: auto; }
+.cms-banner__button { position: absolute; left: clamp(1rem, 4vw, 4rem); bottom: clamp(1rem, 4vw, 4rem); }
+@media (max-width: 600px) { .cms-banner__button { position: static; margin-top: 1rem; } }
+
+.cms-banner__button--vercel { position: absolute; margin-top: 0; }
+@media (max-width: 600px) { .cms-banner__button--vercel { position: static; margin-top: 1rem; } }

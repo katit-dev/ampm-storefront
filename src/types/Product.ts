@@ -1,4 +1,6 @@
-export type ProductCategory = "serum" | "mask";
+export type ProductCategory = string;
+export type ProductSkinType = string;
+export type ProductBodyArea = "hands" | "body";
 
 export interface Product {
   id: string;
@@ -8,11 +10,16 @@ export interface Product {
   category: ProductCategory;
   categoryLabel: string;
   concern: string;
+  skinTypes?: ProductSkinType[];
+  bodyArea?: ProductBodyArea;
   description: string;
   volume: string;
   price: number;
-  sampleSoldCount?: number;
-  sampleBestseller?: boolean;
+  isFeatured?: boolean;
+  isBestSeller?: boolean;
+  productLineId?: string;
+  fullIngredients?: string;
+  usageInstructions?: string;
   compareAtPrice?: number;
   image: string;
   cardImageTreatment?: "padded-mask" | "full-mask";

@@ -3,7 +3,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import { Link } from "react-router-dom";
 import { FiArrowLeft, FiArrowRight, FiCheck, FiCreditCard, FiHome, FiMapPin, FiShoppingBag, FiTruck } from "react-icons/fi";
 import { PATHS } from "@/config/paths";
-import { PRODUCTS } from "@/data/products";
+import { useProducts } from "@/hooks/data/useProductHooks";
 import { cartDrawerOpenAtom, cartItemsAtom } from "@/stores/cartStore";
 
 const currency = new Intl.NumberFormat("vi-VN", {
@@ -44,6 +44,7 @@ function getFieldError(field: CheckoutField, value: string) {
 }
 
 export default function CheckoutPage() {
+  const catalog = useProducts();
   const items = useAtomValue(cartItemsAtom);
   const setCartOpen = useSetAtom(cartDrawerOpenAtom);
   const [paymentMethod, setPaymentMethod] = useState("cod");
@@ -51,7 +52,7 @@ export default function CheckoutPage() {
   const [showPreviewNotice, setShowPreviewNotice] = useState(false);
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const detailedItems = items.flatMap((item) => {
-    const product = PRODUCTS.find((candidate) => candidate.id === item.productId);
+    const product = (catalog.data || []).find((candidate) => candidate.id === item.productId);
     return product ? [{ ...item, product }] : [];
   });
   const subtotal = detailedItems.reduce(
@@ -130,7 +131,7 @@ export default function CheckoutPage() {
         ) : (
           <div className="checkout-layout">
             <form id="checkout-form" className="checkout-form" onSubmit={handlePreview} noValidate>
-              <section className="checkout-panel" aria-labelledby="checkout-shipping-title">
+              <section className="checkout-panel" data-template-fixed="checkout-shipping" aria-labelledby="checkout-shipping-title">
                 <div className="checkout-panel__heading">
                   <span className="checkout-step">01</span>
                   <div>
@@ -176,7 +177,7 @@ export default function CheckoutPage() {
                 </div>
               </section>
 
-              <section className="checkout-panel" aria-labelledby="checkout-delivery-title">
+              <section className="checkout-panel" data-template-fixed="checkout-delivery" aria-labelledby="checkout-delivery-title">
                 <div className="checkout-panel__heading">
                   <span className="checkout-step">02</span>
                   <div>
@@ -191,7 +192,7 @@ export default function CheckoutPage() {
                 </div>
               </section>
 
-              <fieldset className="checkout-panel checkout-payment">
+              <fieldset className="checkout-panel checkout-payment" data-template-fixed="checkout-payment">
                 <legend className="sr-only">Phương thức thanh toán</legend>
                 <div className="checkout-panel__heading">
                   <span className="checkout-step">03</span>
@@ -215,7 +216,7 @@ export default function CheckoutPage() {
                 <p className="checkout-payment__note">Hai lựa chọn trên chỉ minh họa giao diện; hiện chưa xử lý thanh toán.</p>
               </fieldset>
 
-              <fieldset className="checkout-panel checkout-billing">
+              <fieldset className="checkout-panel checkout-billing" data-template-fixed="checkout-billing">
                 <legend className="sr-only">Địa chỉ thanh toán</legend>
                 <div className="checkout-panel__heading">
                   <span className="checkout-step">04</span>
@@ -268,7 +269,7 @@ export default function CheckoutPage() {
               </fieldset>
             </form>
 
-            <aside className="checkout-summary" aria-labelledby="checkout-summary-title">
+            <aside className="checkout-summary" data-template-fixed="checkout-summary" aria-labelledby="checkout-summary-title">
               <div className="checkout-summary__top">
                 <p className="eyebrow">Your selection</p>
                 <div className="checkout-summary__heading">

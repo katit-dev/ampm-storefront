@@ -15,11 +15,9 @@ const price = new Intl.NumberFormat("vi-VN", {
 export default function ProductCard({
   product,
   priority = false,
-  showSold = false,
 }: {
   product: Product;
   priority?: boolean;
-  showSold?: boolean;
 }) {
   const addToCart = useSetAtom(addToCartAtom);
   const discountPercent = getDiscountPercent(
@@ -38,9 +36,9 @@ export default function ProductCard({
         aria-label={`Xem ${product.name}`}
       >
         {product.badge ? (
-          <span className={`product-card__badge${showSold && product.sampleBestseller ? " product-card__badge--stacked" : ""}`}>{product.badge}</span>
+          <span className="product-card__badge">{product.badge}</span>
         ) : null}
-        {showSold && product.sampleBestseller ? (
+        {product.isBestSeller ? (
           <span className="product-card__bestseller">
             Bestseller
           </span>
@@ -48,6 +46,7 @@ export default function ProductCard({
         {discountPercent ? (
           <span className="product-card__sale">Giảm {discountPercent}%</span>
         ) : null}
+        <span className="product-card__watermark" aria-hidden="true">PAXMOLY</span>
         <img
           src={product.image}
           alt={product.name}
@@ -59,21 +58,17 @@ export default function ProductCard({
       </Link>
       <div className="product-card__body">
         <div className="product-card__info">
-          <p className="eyebrow">
+          <p className="eyebrow" title={`${product.categoryLabel} · ${product.concern}`}>
             {product.categoryLabel} · {product.concern}
           </p>
           <Link
             to={PATHS.product(product.slug)}
             className="product-card__title"
+            title={product.name}
           >
             {product.name}
           </Link>
-          <p className="product-card__subtitle">{product.shortName}</p>
-          {showSold && product.sampleSoldCount !== undefined ? (
-            <p className="product-card__sold">
-              Đã bán <strong>{new Intl.NumberFormat("vi-VN").format(product.sampleSoldCount)}</strong>
-            </p>
-          ) : null}
+          <p className="product-card__subtitle" title={product.shortName}>{product.shortName}</p>
         </div>
         <div className="product-card__bottom">
           <div className="product-card__price">

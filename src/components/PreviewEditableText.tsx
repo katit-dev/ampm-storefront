@@ -18,8 +18,6 @@ export default function PreviewEditableText({ copyKey, children }: Props) {
     if (editing) editorRef.current?.focus();
   }, [editing]);
 
-  if (!import.meta.env.DEV) return <>{children}</>;
-
   function finish(save: boolean) {
     const next = editorRef.current?.textContent?.trim() ?? "";
     if (save && next) {

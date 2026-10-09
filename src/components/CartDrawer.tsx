@@ -3,7 +3,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { Link } from "react-router-dom";
 import { FiMinus, FiPlus, FiShoppingBag, FiTrash2, FiX } from "react-icons/fi";
 import { PATHS } from "@/config/paths";
-import { PRODUCTS } from "@/data/products";
+import { useProducts } from "@/hooks/data/useProductHooks";
 import {
   cartDrawerOpenAtom,
   cartItemsAtom,
@@ -18,12 +18,13 @@ const price = new Intl.NumberFormat("vi-VN", {
 });
 
 export default function CartDrawer() {
+  const catalog = useProducts();
   const [open, setOpen] = useAtom(cartDrawerOpenAtom);
   const items = useAtomValue(cartItemsAtom);
   const updateQuantity = useSetAtom(updateCartQuantityAtom);
   const remove = useSetAtom(removeFromCartAtom);
   const detailedItems = items.flatMap((item) => {
-    const product = PRODUCTS.find((candidate) => candidate.id === item.productId);
+    const product = (catalog.data || []).find((candidate) => candidate.id === item.productId);
     return product ? [{ ...item, product }] : [];
   });
   const subtotal = detailedItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
@@ -51,7 +52,7 @@ export default function CartDrawer() {
             exit={{ x: "100%" }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
-            <header className="cart-drawer__header">
+            <header className="cart-drawer__header" data-template-fixed="cart-header">
               <div>
                 <p className="eyebrow">PaxMoly cart</p>
                 <h2 id="cart-title">Giỏ hàng của bạn</h2>
@@ -82,7 +83,7 @@ export default function CartDrawer() {
                     </li>
                   ))}
                 </ul>
-                <div className="cart-summary">
+                <div className="cart-summary" data-template-fixed="cart-summary">
                   <div><span>Tạm tính</span><strong>{price.format(subtotal)}</strong></div>
                   <p>Phí vận chuyển sẽ được tính ở bước thanh toán.</p>
                   <Link to={PATHS.CHECKOUT} className="button button--primary button--full" onClick={() => setOpen(false)}>Tiến hành thanh toán</Link>
