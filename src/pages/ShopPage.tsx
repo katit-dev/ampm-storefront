@@ -16,7 +16,7 @@ export default function ShopPage() {
   const [params, setParams] = useSearchParams();
   const requestedCategory = params.get("category");
   const initialCategory: CategoryFilter = requestedCategory === "serum" || requestedCategory === "mask" ? requestedCategory : "all";
-  const [category, setCategory] = useState<CategoryFilter>(initialCategory);
+  const category: CategoryFilter = initialCategory;
   const [draftCategory, setDraftCategory] = useState<CategoryFilter>(initialCategory);
   const [search, setSearch] = useState("");
   const [concern, setConcern] = useState("");
@@ -65,7 +65,6 @@ export default function ShopPage() {
   ], []);
 
   const changeCategory = (next: CategoryFilter) => {
-    setCategory(next);
     const newParams = new URLSearchParams(params);
     newParams.delete("focus");
     if (next === "all") newParams.delete("category"); else newParams.set("category", next);
