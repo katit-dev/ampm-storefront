@@ -23,7 +23,7 @@ export type CmsContent = {
   products?: CatalogProduct[]; productTypes?: CatalogType[]; productLines?: CatalogType[];
   announcement: CmsItem | null; header: CmsItem | null; menu: CmsItem[];
   banners?: CmsItem[]; flashSales?: CmsItem[]; skinNeedSection?: CmsItem | null; skinNeeds?: CmsItem[]; featuredLines?: CmsItem[];
-  underBanner?: CmsItem | null; newsletter: CmsItem | null; shopHero?: CmsItem | null;
+  underBanner?: CmsItem | null; newsletter: CmsItem | null; footer?: CmsItem | null; shopHero?: CmsItem | null;
 };
 type Envelope<T> = { success: boolean; data: T; message?: string };
 const base = (import.meta.env.VITE_CMS_API_URL || "").replace(/\/$/, "");

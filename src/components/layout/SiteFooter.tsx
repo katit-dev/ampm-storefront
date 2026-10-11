@@ -6,6 +6,8 @@ import picareLogo from "@/assets/brand/picare-logo-green-transparent.png";
 import paxmolyLogo from "@/assets/brand/paxmoly-logo.png";
 import { CONTACT } from "@/config/contact";
 import { PATHS } from "@/config/paths";
+import CmsLink from "@/components/CmsLink";
+import { useCmsContent } from "@/hooks/data/useCmsContent";
 
 const policies = [
   "Chính sách bảo mật thông tin",
@@ -22,6 +24,8 @@ const customerCare = [
 ];
 
 export default function SiteFooter() {
+  const { data } = useCmsContent("home");
+  const badge = data?.content.footer;
   const infoDialog = useRef<HTMLDialogElement>(null);
   const [topic, setTopic] = useState("");
 
@@ -90,6 +94,17 @@ export default function SiteFooter() {
               <FiShoppingBag />
             </Link>
           </div>
+          {badge?.isActive && badge.imageUrl && (
+            <div className="site-footer__ministry-badge">
+              {badge.linkUrl ? (
+                <CmsLink to={badge.linkUrl} openInNewTab={badge.openInNewTab}>
+                  <img src={badge.imageUrl} alt={badge.imageAlt || "Đã thông báo Bộ Công Thương"} loading="lazy" />
+                </CmsLink>
+              ) : (
+                <img src={badge.imageUrl} alt={badge.imageAlt || "Đã thông báo Bộ Công Thương"} loading="lazy" />
+              )}
+            </div>
+          )}
         </div>
 
         <section

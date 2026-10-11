@@ -31,7 +31,7 @@ export function usePreviewFocus() {
   const id = state?.draftId;
   useLayoutEffect(() => {
     if (!previewEnabled || !module) return;
-    const selectors: Record<string, string> = { announcement: ".announcement", header: ".site-header", menu: ".site-header", skinNeedSection: "#nhu-cau-lan-da .commerce-heading", newsletter: ".newsletter", shopHero: ".shop-hero" };
+    const selectors: Record<string, string> = { announcement: ".announcement", header: ".site-header", menu: ".site-header", skinNeedSection: "#nhu-cau-lan-da .commerce-heading", newsletter: ".newsletter", footer: ".site-footer", shopHero: ".shop-hero" };
     const selector = selectors[module] || `[data-cms-record="${CSS.escape(id || "")}"]`;
     const element = document.querySelector<HTMLElement>(selector);
     const style = document.createElement("style");

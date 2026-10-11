@@ -6729,3 +6729,7 @@ input:focus-visible {
     transition: none;
   }
 }
+
+.site-footer__ministry-badge { margin-top: 24px; }
+.site-footer__ministry-badge a { display: inline-block; }
+.site-footer__ministry-badge img { display: block; width: 160px; max-width: 100%; height: auto; object-fit: contain; }
