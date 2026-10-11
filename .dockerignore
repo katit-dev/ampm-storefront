@@ -9,3 +9,6 @@ tmp
 *.log
 *.pdf
 README.md
+
+# Public Vite configuration is included in the production image.
+!.env.production

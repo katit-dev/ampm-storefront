@@ -38,3 +38,6 @@ output/image-tools/
 /docs/
 /scripts/
 /paxmoly.xlsx
+
+# Public Vite configuration is included in the production image.
+!.env.production
