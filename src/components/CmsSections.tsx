@@ -17,13 +17,28 @@ export function CmsBanner({ item, module = "banners" }: { item: CmsItem | null |
 }
 export function CmsFlashSales({ items = [], productTypes = [] }: { items?: CmsItem[]; productTypes?: CmsContent["productTypes"] }) {
   const [now, setNow] = useState(Date.now);
-  return <>{items.filter(item => item.showAfterEnd || now < Date.parse(item.endsAt || "")).map(item => <section key={item.id} className="section flash-sale-section" id={`flash-sale-${item.id}`} data-cms-record={item.id} data-cms-module="flashSales">
-    <div className="container-wide commerce-heading"><div><p className="eyebrow">{item.subtitle}</p><h2>{item.title}</h2></div>
-      <FlashSaleCountdown startsAt={item.startsAt} endsAt={item.endsAt} showDigits={item.showCountdown !== false} onTick={setNow} />
-      {item.buttonLabel && item.buttonLinkUrl && <CmsLink className="text-link" to={item.buttonLinkUrl} openInNewTab={item.openInNewTab}>{item.buttonLabel}<FiArrowRight /></CmsLink>}
-    </div>
-    {!!item.products?.length && <div className="container-wide"><div className="product-grid flash-sale-grid">{item.products.flatMap(row => catalogProducts({ products: [row], productTypes }, now).map(product => <ProductCard key={row.variants[0].id} product={product} />))}</div></div>}
-  </section>)}</>;
+  return <>{items.filter(item => item.isActive && (item.showAfterEnd || now < Date.parse(item.endsAt || ""))).map(item => {
+    const productsId = `flash-sale-products-${item.id}`;
+    const products = (item.products || []).flatMap(row => catalogProducts({ products: [row], productTypes }, now)
+      .map(product => ({ product, skuId: row.variants[0].id })));
+    const customLink = item.buttonLinkUrl?.trim();
+    return <section key={item.id} className="section flash-sale-section" id={`flash-sale-${item.id}`} data-cms-record={item.id} data-cms-module="flashSales">
+      <div className="container-wide commerce-heading">
+        <div className="flash-sale-section__copy">
+          {item.subtitle && <p className="eyebrow">{item.subtitle}</p>}
+          <h2>{item.title}</h2>
+          <CmsLink className="button button--primary flash-sale-section__button" to={customLink || `#${productsId}`} openInNewTab={Boolean(customLink && item.openInNewTab)}>
+            {item.buttonLabel?.trim() || "Xem ngay"}<FiArrowRight aria-hidden="true" />
+          </CmsLink>
+        </div>
+        <FlashSaleCountdown startsAt={item.startsAt} endsAt={item.endsAt} showDigits={item.showCountdown !== false} onTick={setNow} />
+      </div>
+      <div className="container-wide flash-sale-section__products" id={productsId}>
+        {products.length ? <div className="product-grid flash-sale-grid">{products.map(({ product, skuId }) => <ProductCard key={skuId} product={product} />)}</div>
+          : <p className="flash-sale-section__empty">Ưu đãi đang được cập nhật.</p>}
+      </div>
+    </section>;
+  })}</>;
 }
 export function CmsSkinNeeds({ section, items = [] }: { section?: CmsItem | null; items?: CmsItem[] }) {
   if (!section || !items.length) return null;

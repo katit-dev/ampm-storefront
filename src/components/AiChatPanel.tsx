@@ -1,12 +1,12 @@
 import { useEffect, useRef, type Ref } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { FiArrowUpRight, FiMessageCircle, FiSend, FiX } from "react-icons/fi";
-import { Link } from "react-router-dom";
 import {
   chatDraftAtom,
+  chatErrorAtom,
   chatMessagesAtom,
   chatPendingAtom,
-  sendDemoChatAtom,
+  sendChatAtom,
 } from "@/stores/chatStore";
 
 interface AiChatPanelProps {
@@ -25,7 +25,8 @@ export default function AiChatPanel({
   const [draft, setDraft] = useAtom(chatDraftAtom);
   const messages = useAtomValue(chatMessagesAtom);
   const pending = useAtomValue(chatPendingAtom);
-  const sendMessage = useSetAtom(sendDemoChatAtom);
+  const error = useAtomValue(chatErrorAtom);
+  const sendMessage = useSetAtom(sendChatAtom);
   const bodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const canSend = Boolean(draft.trim()) && !pending;
@@ -48,7 +49,7 @@ export default function AiChatPanel({
       role="dialog"
       aria-modal="false"
       aria-labelledby={`${id}-chat-title`}
-      aria-describedby={`${id}-chat-demo`}
+      aria-describedby={`${id}-chat-info`}
     >
       <header className="ai-chat__header">
         <div className="ai-chat__heading">
@@ -69,7 +70,7 @@ export default function AiChatPanel({
         >
           <FiX aria-hidden="true" />
         </button>
-        <span className="ai-chat__badge">AI · Demo tương tác</span>
+        <span className="ai-chat__badge">AI</span>
       </header>
 
       <div ref={bodyRef} className="ai-chat__body">
@@ -106,26 +107,21 @@ export default function AiChatPanel({
               className={`ai-chat__message ai-chat__message--${message.role}`}
             >
               <span className="sr-only">
-                {message.role === "user" ? "Bạn: " : "PaxMoly (demo): "}
+                {message.role === "user" ? "Bạn: " : "PaxMoly: "}
               </span>
               <p>{message.text}</p>
-              {message.link && (
-                <Link className="ai-chat__message-link" to={message.link.to}>
-                  {message.link.label}
-                  <FiArrowUpRight aria-hidden="true" />
-                </Link>
-              )}
             </div>
           ))}
         </div>
         {pending && (
           <p className="ai-chat__typing" role="status">
-            Đang chuẩn bị phản hồi mẫu…
+            Đang trả lời…
           </p>
         )}
       </div>
 
       <footer className="ai-chat__footer">
+        {error && <p className="ai-chat__error" role="alert">{error}</p>}
         <form
           className="ai-chat__composer"
           onSubmit={(event) => {
@@ -137,6 +133,7 @@ export default function AiChatPanel({
             ref={inputRef}
             rows={1}
             maxLength={1000}
+            disabled={pending}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -151,14 +148,14 @@ export default function AiChatPanel({
             }}
             placeholder="Nhập tin nhắn của bạn…"
             aria-label="Tin nhắn cho trợ lý PaxMoly"
-            aria-describedby={`${id}-chat-demo`}
+            aria-describedby={`${id}-chat-info`}
           />
           <button type="submit" aria-label="Gửi tin nhắn" disabled={!canSend}>
             <FiSend aria-hidden="true" />
           </button>
         </form>
-        <p id={`${id}-chat-demo`} className="ai-chat__demo-note">
-          Phản hồi mẫu · Chưa kết nối AI
+        <p id={`${id}-chat-info`} className="ai-chat__info">
+          Trò chuyện với trợ lý PaxMoly
         </p>
       </footer>
     </section>

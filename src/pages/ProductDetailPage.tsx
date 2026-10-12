@@ -154,7 +154,7 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
-      <section
+      {(product.description.trim() || product.ingredients.some(value => value.trim()) || product.usageInstructions?.trim() || product.benefits.some(value => value.trim())) && <section
         className="formula-story"
         style={{ "--product-tone": product.tone } as React.CSSProperties}
       >
@@ -169,15 +169,12 @@ export default function ProductDetailPage() {
               src={product.image}
               alt={`${product.name} — công thức nổi bật`}
             />
-            <span className="formula-story__note formula-story__note--top">
-              PAXMOLY / SEOUL
-            </span>
             <span className="formula-story__note formula-story__note--bottom">
               CONCENTRATED · DAILY CARE
             </span>
           </div>
         </div>
-      </section>
+      </section>}
 
 
 
