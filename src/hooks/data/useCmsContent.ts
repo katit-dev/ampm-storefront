@@ -12,7 +12,7 @@ export type CmsItem = {
   startsAt?: string; endsAt?: string; showCountdown?: boolean; showAfterEnd?: boolean;
 };
 export type CatalogType = { id: string; code: string; slug?: string; name: string };
-export type CatalogVariant = { id: string; sku: string; name: string; packaging?: string; unitVolume?: number; volumeUnit?: string; listPrice: number | string; sellingPrice: number | string };
+export type CatalogVariant = { id: string; sku: string; name: string; packaging?: string; unitVolume?: number; volumeUnit?: string; listPrice: number | string; sellingPrice: number | string; flashPrice?: number | string; flashStartsAt?: string; flashEndsAt?: string };
 export type CatalogProduct = {
   id: string; code: string; slug: string; name: string; shortName?: string; categoryId?: string;
   productLineId?: string; description?: string; suitableSkinTypes?: string; keyIngredients?: string;

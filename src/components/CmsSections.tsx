@@ -2,7 +2,9 @@ import { useState } from "react";
 import { FiArrowRight } from "react-icons/fi";
 import CmsLink from "./CmsLink";
 import FlashSaleCountdown from "./FlashSaleCountdown";
-import { subscribeNewsletter, type CmsItem } from "@/hooks/data/useCmsContent";
+import ProductCard from "./ProductCard";
+import { catalogProducts } from "@/apis/product.service";
+import { subscribeNewsletter, type CmsItem, type CmsContent } from "@/hooks/data/useCmsContent";
 import "./cms-content.css";
 import { vercelBannerLayouts } from "@/config/vercel-banner-layouts";
 export function CmsBanner({ item, module = "banners" }: { item: CmsItem | null | undefined; module?: string }) {
@@ -13,13 +15,14 @@ export function CmsBanner({ item, module = "banners" }: { item: CmsItem | null |
     {item.buttonLabel && item.buttonLinkUrl && <CmsLink className={`button button--${layout?.variant || "primary"} cms-banner__button${layout ? " cms-banner__button--vercel" : ""}`} style={layout ? { left: layout.left, top: layout.top, bottom: "auto" } : undefined} to={item.buttonLinkUrl} openInNewTab={item.openInNewTab}>{item.buttonLabel}<FiArrowRight aria-hidden="true" /></CmsLink>}
   </section>;
 }
-export function CmsFlashSales({ items = [] }: { items?: CmsItem[] }) {
+export function CmsFlashSales({ items = [], productTypes = [] }: { items?: CmsItem[]; productTypes?: CmsContent["productTypes"] }) {
   const [now, setNow] = useState(Date.now);
   return <>{items.filter(item => item.showAfterEnd || now < Date.parse(item.endsAt || "")).map(item => <section key={item.id} className="section flash-sale-section" id={`flash-sale-${item.id}`} data-cms-record={item.id} data-cms-module="flashSales">
     <div className="container-wide commerce-heading"><div><p className="eyebrow">{item.subtitle}</p><h2>{item.title}</h2></div>
       <FlashSaleCountdown startsAt={item.startsAt} endsAt={item.endsAt} showDigits={item.showCountdown !== false} onTick={setNow} />
       {item.buttonLabel && item.buttonLinkUrl && <CmsLink className="text-link" to={item.buttonLinkUrl} openInNewTab={item.openInNewTab}>{item.buttonLabel}<FiArrowRight /></CmsLink>}
     </div>
+    {!!item.products?.length && <div className="container-wide"><div className="product-grid flash-sale-grid">{item.products.flatMap(row => catalogProducts({ products: [row], productTypes }, now).map(product => <ProductCard key={row.variants[0].id} product={product} />))}</div></div>}
   </section>)}</>;
 }
 export function CmsSkinNeeds({ section, items = [] }: { section?: CmsItem | null; items?: CmsItem[] }) {

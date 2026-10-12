@@ -7,11 +7,12 @@ export interface ProductFilters {
   discountOnly?: boolean; sort?: "featured" | "priceAsc" | "priceDesc";
 }
 const lines = (value?: string) => value ? value.split(/\r?\n/).map(line => line.trim()).filter(Boolean) : [];
-export function catalogProducts(content: CmsContent): Product[] {
+export function catalogProducts(content: Pick<CmsContent, "products" | "productTypes">, now = Date.now()): Product[] {
   return (content.products ?? []).flatMap((row: CatalogProduct) => {
     const variant = row.variants[0];
     if (!variant) return [];
-    const price = Number(variant.sellingPrice);
+    const flashActive = variant.flashPrice != null && Date.parse(variant.flashStartsAt || "") <= now && now < Date.parse(variant.flashEndsAt || "");
+    const price = Number(flashActive ? variant.flashPrice : variant.sellingPrice);
     const listPrice = Number(variant.listPrice);
     if (!Number.isFinite(price) || price < 0) return [];
     const category = content.productTypes?.find(type => type.id === row.categoryId);

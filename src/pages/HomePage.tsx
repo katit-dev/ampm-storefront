@@ -21,7 +21,7 @@ export default function HomePage() {
       <div className="commerce-heading"><h2>Sản phẩm nổi bật</h2><Link className="text-link" to={PATHS.SHOP}>Xem sản phẩm <FiArrowRight /></Link></div>
       <div className="product-grid">{featured.map(product => <ProductCard key={product.id} product={product} />)}</div>
     </div></section>}
-    <CmsFlashSales items={content.flashSales} />
+    <CmsFlashSales items={content.flashSales} productTypes={content.productTypes} />
     <CmsSkinNeeds section={content.skinNeedSection} items={content.skinNeeds} />
     {content.featuredLines?.map(item => {
       const line = content.productLines?.find(line => line.id === item.productLineId);
