@@ -15,11 +15,14 @@ const price = new Intl.NumberFormat("vi-VN", {
 export default function ProductCard({
   product,
   priority = false,
+  lineLabel,
 }: {
   product: Product;
   priority?: boolean;
+  lineLabel?: string;
 }) {
   const addToCart = useSetAtom(addToCartAtom);
+  const summary = [lineLabel || product.categoryLabel, product.concern].filter(Boolean).join(" · ");
   const discountPercent = getDiscountPercent(
     product.price,
     product.compareAtPrice,
@@ -58,8 +61,8 @@ export default function ProductCard({
       </Link>
       <div className="product-card__body">
         <div className="product-card__info">
-          <p className="eyebrow" title={`${product.categoryLabel} · ${product.concern}`}>
-            {product.categoryLabel} · {product.concern}
+          <p className="eyebrow" title={summary}>
+            {summary}
           </p>
           <Link
             to={PATHS.product(product.slug)}
