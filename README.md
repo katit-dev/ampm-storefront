@@ -506,3 +506,7 @@ Không xóa `package-lock.json` trừ khi chủ động regenerate toàn bộ de
 ## 15. Brand assets
 
 File `BRAND GUIDELINE PAXMOLY.pdf` được giữ trong repository làm tài liệu nội bộ cho thiết kế. Ảnh runtime đã được tối ưu và đặt trong `src/assets`.
+
+### CMS production preview
+
+Set `VITE_CMS_ADMIN_URL=https://cms.picare.vn` in `.env.production` before building the storefront image. This public URL identifies the trusted CMS parent window for draft previews; the local development default remains `http://localhost:5175`. In the CMS website profile, set the domain to `paxmoly.vn`.
