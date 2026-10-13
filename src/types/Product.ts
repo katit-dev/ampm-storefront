@@ -17,6 +17,7 @@ export interface Product {
   price: number;
   isFeatured?: boolean;
   isBestSeller?: boolean;
+  publishedAt?: string | null;
   productLineId?: string;
   fullIngredients?: string;
   usageInstructions?: string;

@@ -7,7 +7,7 @@ import { useProducts } from "@/hooks/data/useProductHooks";
 import type { ProductBodyArea, ProductCategory, ProductSkinType } from "@/types/Product";
 
 type CategoryFilter = ProductCategory | "all";
-type SortOrder = "featured" | "priceAsc" | "priceDesc";
+type SortOrder = "featured" | "bestSeller" | "newest" | "priceAsc" | "priceDesc";
 const formatPrice = (value: number) => `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
 
 import { useCmsContent } from "@/hooks/data/useCmsContent";
@@ -37,9 +37,11 @@ export default function ShopPage() {
   const concern = params.get("concern") ?? "";
   const [draftConcern, setDraftConcern] = useState("");
   const [minPrice, setMinPrice] = useState(0);
-  const [maxPrice, setMaxPrice] = useState(MAX_PRICE);
+  const [maxPriceLimit, setMaxPrice] = useState<number | null>(null);
+  const maxPrice = maxPriceLimit ?? MAX_PRICE;
   const [draftMinPrice, setDraftMinPrice] = useState(0);
-  const [draftMaxPrice, setDraftMaxPrice] = useState(MAX_PRICE);
+  const [draftMaxPriceLimit, setDraftMaxPrice] = useState<number | null>(null);
+  const draftMaxPrice = draftMaxPriceLimit ?? MAX_PRICE;
   const [filterOpen, setFilterOpen] = useState(false);
   const [discountOnly, setDiscountOnly] = useState(false);
   const [draftDiscountOnly, setDraftDiscountOnly] = useState(false);
@@ -49,10 +51,6 @@ export default function ShopPage() {
   const filterPopoverRef = useRef<HTMLDivElement>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
   const query = useProducts({ collection: collection?.id, category, skinType, bodyArea, search, concern, minPrice: minPrice || undefined, maxPrice: maxPrice < MAX_PRICE ? maxPrice : undefined, discountOnly, sort });
-
-  useEffect(() => {
-    setMaxPrice(MAX_PRICE); setDraftMaxPrice(MAX_PRICE);
-  }, [MAX_PRICE]);
 
   useEffect(() => {
     if (params.get("focus") === "search") searchRef.current?.focus();
@@ -92,9 +90,9 @@ export default function ShopPage() {
     setSearch("");
     setDraftConcern("");
     setMinPrice(0);
-    setMaxPrice(MAX_PRICE);
+    setMaxPrice(null);
     setDraftMinPrice(0);
-    setDraftMaxPrice(MAX_PRICE);
+    setDraftMaxPrice(null);
     setFilterOpen(false);
     setDiscountOnly(false);
     setDraftDiscountOnly(false);
@@ -124,7 +122,7 @@ export default function ShopPage() {
   const applyFilters = () => {
     changeCategory(draftCategory, draftConcern, draftSkinType, draftBodyArea, draftCollection);
     setMinPrice(draftMinPrice);
-    setMaxPrice(draftMaxPrice);
+    setMaxPrice(draftMaxPrice >= MAX_PRICE ? null : draftMaxPrice);
     setDiscountOnly(draftDiscountOnly);
     setSort(draftSort);
     setFilterOpen(false);
@@ -137,45 +135,50 @@ export default function ShopPage() {
       <section className="section shop-content">
         <div className="container-wide">
           <div className="shop-toolbar" data-template-fixed="shop-toolbar">
-            <div className="shop-filter-anchor" ref={filterPopoverRef}>
-              <button ref={filterTriggerRef} type="button" className="shop-filter-trigger" aria-expanded={filterOpen} aria-controls="shop-filter-popover" onClick={openFilters}>
-                <FiSliders aria-hidden="true" /> Bộ lọc {activeFilterCount > 0 ? <span className="shop-filter-trigger__count">{activeFilterCount}</span> : null}
-              </button>
-              {filterOpen ? (
-                <div className="shop-filter-popover" id="shop-filter-popover" role="group" aria-label="Bộ lọc sản phẩm">
-                  <div className="shop-filter-popover__top"><h2>Lọc sản phẩm</h2><button type="button" aria-label="Đóng bộ lọc" onClick={() => setFilterOpen(false)}><FiX /></button></div>
-                  <label className="shop-filter-field">Bộ sưu tập
-                    <select value={draftCollection} onChange={(event) => setDraftCollection(event.target.value)}><option value="">Tất cả bộ sưu tập</option>{collections.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-                  </label>
-                  <label className="shop-filter-field">Danh mục
-                    <select value={draftCategory} onChange={(event) => {
-                      const next = event.target.value as CategoryFilter;
-                      setDraftCategory(next);
-                      setDraftSkinType("");
-                      if (next !== "all" && next !== "body-care") setDraftBodyArea("");
-                    }}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
-                  </label>
-                  {SKIN_TYPES.length > 0 && <label className="shop-filter-field">Loại da
-                    <select value={draftSkinType} onChange={(event) => setDraftSkinType(event.target.value as ProductSkinType | "")}><option value="">Tất cả loại da</option>{SKIN_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
-                  </label>}
-                  {BODY_AREAS.length > 0 && <label className="shop-filter-field">Vùng da
-                    <select value={draftBodyArea} onChange={(event) => setDraftBodyArea(event.target.value as ProductBodyArea | "")}><option value="">Tất cả vùng da</option>{BODY_AREAS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
-                  </label>}
-                  <label className="shop-filter-field">Nhu cầu da
-                    <select value={draftConcern} onChange={(event) => setDraftConcern(event.target.value)}><option value="">Tất cả nhu cầu</option>{concerns.map((item) => <option key={item} value={item}>{item}</option>)}</select>
-                  </label>
-                  <div className="shop-filter-price" role="group" aria-label="Khoảng giá">
-                    <strong>Khoảng giá</strong>
-                    <label>Giá từ <span>{formatPrice(draftMinPrice)}</span><input type="range" aria-label="Giá tối thiểu" min="0" max={MAX_PRICE} step="1000" value={draftMinPrice} onChange={(event) => setDraftMinPrice(Math.min(Number(event.target.value), draftMaxPrice))} /></label>
-                    <label>Đến <span>{formatPrice(draftMaxPrice)}</span><input type="range" aria-label="Giá tối đa" min="0" max={MAX_PRICE} step="1000" value={draftMaxPrice} onChange={(event) => setDraftMaxPrice(Math.max(Number(event.target.value), draftMinPrice))} /></label>
+            <div className="shop-toolbar-controls">
+              <div className="shop-filter-anchor" ref={filterPopoverRef}>
+                <button ref={filterTriggerRef} type="button" className="shop-filter-trigger" aria-expanded={filterOpen} aria-controls="shop-filter-popover" onClick={openFilters}>
+                  <FiSliders aria-hidden="true" /> Bộ lọc {activeFilterCount > 0 ? <span className="shop-filter-trigger__count">{activeFilterCount}</span> : null}
+                </button>
+                {filterOpen ? (
+                  <div className="shop-filter-popover" id="shop-filter-popover" role="group" aria-label="Bộ lọc sản phẩm">
+                    <div className="shop-filter-popover__top"><h2>Lọc sản phẩm</h2><button type="button" aria-label="Đóng bộ lọc" onClick={() => setFilterOpen(false)}><FiX /></button></div>
+                    <label className="shop-filter-field">Bộ sưu tập
+                      <select value={draftCollection} onChange={(event) => setDraftCollection(event.target.value)}><option value="">Tất cả bộ sưu tập</option>{collections.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+                    </label>
+                    <label className="shop-filter-field">Danh mục
+                      <select value={draftCategory} onChange={(event) => {
+                        const next = event.target.value as CategoryFilter;
+                        setDraftCategory(next);
+                        setDraftSkinType("");
+                        if (next !== "all" && next !== "body-care") setDraftBodyArea("");
+                      }}>{categories.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
+                    </label>
+                    {SKIN_TYPES.length > 0 && <label className="shop-filter-field">Loại da
+                      <select value={draftSkinType} onChange={(event) => setDraftSkinType(event.target.value as ProductSkinType | "")}><option value="">Tất cả loại da</option>{SKIN_TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
+                    </label>}
+                    {BODY_AREAS.length > 0 && <label className="shop-filter-field">Vùng da
+                      <select value={draftBodyArea} onChange={(event) => setDraftBodyArea(event.target.value as ProductBodyArea | "")}><option value="">Tất cả vùng da</option>{BODY_AREAS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
+                    </label>}
+                    <label className="shop-filter-field">Nhu cầu da
+                      <select value={draftConcern} onChange={(event) => setDraftConcern(event.target.value)}><option value="">Tất cả nhu cầu</option>{concerns.map((item) => <option key={item} value={item}>{item}</option>)}</select>
+                    </label>
+                    <div className="shop-filter-price" role="group" aria-label="Khoảng giá">
+                      <strong>Khoảng giá</strong>
+                      <label>Giá từ <span>{formatPrice(draftMinPrice)}</span><input type="range" aria-label="Giá tối thiểu" min="0" max={MAX_PRICE} step="1000" value={draftMinPrice} onChange={(event) => setDraftMinPrice(Math.min(Number(event.target.value), draftMaxPrice))} /></label>
+                      <label>Đến <span>{formatPrice(draftMaxPrice)}</span><input type="range" aria-label="Giá tối đa" min="0" max={MAX_PRICE} step="1000" value={draftMaxPrice} onChange={(event) => setDraftMaxPrice(Math.max(Number(event.target.value), draftMinPrice))} /></label>
+                    </div>
+                    <label className="shop-filter-field">Sắp xếp
+                      <select value={draftSort} onChange={(event) => setDraftSort(event.target.value as SortOrder)}><option value="featured">Nổi bật</option><option value="bestSeller">Bán chạy</option><option value="newest">Mới nhất</option><option value="priceAsc">Giá thấp đến cao</option><option value="priceDesc">Giá cao đến thấp</option></select>
+                    </label>
+                    <label className="shop-filter-discount"><input type="checkbox" checked={draftDiscountOnly} onChange={(event) => setDraftDiscountOnly(event.target.checked)} /> Đang giảm giá</label>
+                    <div className="shop-filter-actions"><button type="button" onClick={clearFilters}>Xóa bộ lọc</button><button type="button" onClick={applyFilters}>Áp dụng</button></div>
                   </div>
-                  <label className="shop-filter-field">Sắp xếp
-                    <select value={draftSort} onChange={(event) => setDraftSort(event.target.value as SortOrder)}><option value="featured">Nổi bật</option><option value="priceAsc">Giá thấp đến cao</option><option value="priceDesc">Giá cao đến thấp</option></select>
-                  </label>
-                  <label className="shop-filter-discount"><input type="checkbox" checked={draftDiscountOnly} onChange={(event) => setDraftDiscountOnly(event.target.checked)} /> Đang giảm giá</label>
-                  <div className="shop-filter-actions"><button type="button" onClick={clearFilters}>Xóa bộ lọc</button><button type="button" onClick={applyFilters}>Áp dụng</button></div>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
+              <div className="shop-sort-buttons" role="group" aria-label="Sắp xếp nhanh">
+                {([{ value: "bestSeller", label: "Bán chạy" }, { value: "newest", label: "Mới nhất" }] as const).map(option => <button key={option.value} type="button" className="shop-sort-button" aria-pressed={sort === option.value} onClick={() => { const next = sort === option.value ? "featured" : option.value; setSort(next); setDraftSort(next); }}>{option.label}</button>)}
+              </div>
             </div>
             <div className="shop-search">
               <FiSearch aria-hidden="true" />

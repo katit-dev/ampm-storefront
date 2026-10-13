@@ -7,6 +7,7 @@ export type CmsItem = {
   logoUrl?: string | null; logoAlt?: string | null; logoLinkUrl?: string | null; showCart?: boolean; showHotline?: boolean; hotlineLabel?: string | null; hotlineNumber?: string | null;
   label?: string | null; linkUrl?: string | null; openInNewTab?: boolean;
   imageUrl?: string | null; imageAlt?: string | null; bannerImageUrl?: string | null; bannerImageAlt?: string | null; buttonLabel?: string | null; buttonLinkUrl?: string | null;
+  secondaryButtonLabel?: string | null; secondaryButtonLinkUrl?: string | null; secondaryOpenInNewTab?: boolean;
   title?: string | null; subtitle?: string | null; titleLine1?: string | null; titleLine2?: string | null; description?: string | null; linkLabel?: string | null;
   inputPlaceholder?: string | null; successMessage?: string | null; errorMessage?: string | null;
   startsAt?: string; endsAt?: string; showCountdown?: boolean; showAfterEnd?: boolean;
@@ -17,7 +18,7 @@ export type CatalogProduct = {
   id: string; code: string; slug: string; name: string; shortName?: string; categoryId?: string;
   productLineId?: string; description?: string; suitableSkinTypes?: string; keyIngredients?: string;
   ingredients?: string; benefits?: string; usageInstructions?: string; displayLabel?: string;
-  isFeatured?: boolean; isBestSeller?: boolean; imageUrl: string; variants: CatalogVariant[];
+  isFeatured?: boolean; isBestSeller?: boolean; publishedAt?: string | null; imageUrl: string; variants: CatalogVariant[];
 };
 export type CmsContent = {
   products?: CatalogProduct[]; productTypes?: CatalogType[]; productLines?: CatalogType[];

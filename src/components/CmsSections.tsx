@@ -11,8 +11,13 @@ export function CmsBanner({ item, module = "banners" }: { item: CmsItem | null |
   const image = item?.imageUrl || item?.bannerImageUrl;
   if (!item || !image) return null;
   const layout = vercelBannerLayouts[image.split("?")[0].split("/").pop() || ""];
+  const primary = Boolean(item.buttonLabel?.trim() && item.buttonLinkUrl?.trim());
+  const secondary = Boolean(item.secondaryButtonLabel?.trim() && item.secondaryButtonLinkUrl?.trim());
   return <section className="cms-banner" data-cms-record={item.id} data-cms-module={module}><img src={image} alt={item.imageAlt || item.bannerImageAlt || ""} />
-    {item.buttonLabel && item.buttonLinkUrl && <CmsLink className={`button button--${layout?.variant || "primary"} cms-banner__button${layout ? " cms-banner__button--vercel" : ""}`} style={layout ? { left: layout.left, top: layout.top, bottom: "auto" } : undefined} to={item.buttonLinkUrl} openInNewTab={item.openInNewTab}>{item.buttonLabel}<FiArrowRight aria-hidden="true" /></CmsLink>}
+    {(primary || secondary) && <div className="cms-banner__actions" style={layout ? { left: layout.left, top: layout.top, bottom: "auto" } : undefined}>
+      {primary && <CmsLink className={`button button--${layout?.variant || "primary"}`} to={item.buttonLinkUrl!.trim()} openInNewTab={item.openInNewTab}>{item.buttonLabel!.trim()}<FiArrowRight aria-hidden="true" /></CmsLink>}
+      {secondary && <CmsLink className="button button--outline" to={item.secondaryButtonLinkUrl!.trim()} openInNewTab={item.secondaryOpenInNewTab}>{item.secondaryButtonLabel!.trim()}<FiArrowRight aria-hidden="true" /></CmsLink>}
+    </div>}
   </section>;
 }
 export function CmsFlashSales({ items = [], productTypes = [] }: { items?: CmsItem[]; productTypes?: CmsContent["productTypes"] }) {

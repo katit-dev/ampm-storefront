@@ -4,7 +4,7 @@ import type { Product, ProductBodyArea, ProductCategory, ProductSkinType } from 
 export interface ProductFilters {
   collection?: string; category?: ProductCategory | "all"; search?: string; concern?: string;
   skinType?: ProductSkinType; bodyArea?: ProductBodyArea; minPrice?: number; maxPrice?: number;
-  discountOnly?: boolean; sort?: "featured" | "priceAsc" | "priceDesc";
+  discountOnly?: boolean; sort?: "featured" | "bestSeller" | "newest" | "priceAsc" | "priceDesc";
 }
 const lines = (value?: string) => value ? value.split(/\r?\n/).map(line => line.trim()).filter(Boolean) : [];
 export function catalogProducts(content: Pick<CmsContent, "products" | "productTypes">, now = Date.now()): Product[] {
@@ -26,7 +26,7 @@ export function catalogProducts(content: Pick<CmsContent, "products" | "productT
       image: row.imageUrl, badge: row.displayLabel || undefined, tone: "var(--color-surface)",
       ingredients: lines(row.keyIngredients), fullIngredients: row.ingredients || "",
       benefits: lines(row.benefits), usageInstructions: row.usageInstructions || "",
-      isFeatured: row.isFeatured, isBestSeller: row.isBestSeller, productLineId: row.productLineId,
+      isFeatured: row.isFeatured, isBestSeller: row.isBestSeller, publishedAt: row.publishedAt, productLineId: row.productLineId,
     }];
   });
 }
@@ -44,7 +44,9 @@ export async function getProducts(filters: ProductFilters = {}, signal?: AbortSi
       && product.price >= (filters.minPrice ?? 0) && product.price <= (filters.maxPrice ?? Infinity)
       && (!filters.discountOnly || Boolean(product.compareAtPrice && product.compareAtPrice > product.price));
   });
-  if (filters.sort === "priceAsc") products.sort((a, b) => a.price - b.price);
+  if (filters.sort === "bestSeller") products.sort((a, b) => Number(Boolean(b.isBestSeller)) - Number(Boolean(a.isBestSeller)));
+  else if (filters.sort === "newest") products.sort((a, b) => (Date.parse(b.publishedAt || "") || 0) - (Date.parse(a.publishedAt || "") || 0));
+  else if (filters.sort === "priceAsc") products.sort((a, b) => a.price - b.price);
   else if (filters.sort === "priceDesc") products.sort((a, b) => b.price - a.price);
   else products.sort((a, b) => Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)));
   return products;

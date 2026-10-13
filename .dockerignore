@@ -12,3 +12,10 @@ README.md
 
 # Public Vite configuration is included in the production image.
 !.env.production
+
+output
+docs
+scripts
+*.xlsx
+*.zip
+*.tsbuildinfo

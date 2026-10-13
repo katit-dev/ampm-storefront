@@ -2456,6 +2456,13 @@ input:focus-visible {
   background: var(--green-deep);
 }
 
+.shop-toolbar-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-width: 0; }
+.shop-sort-buttons { display: inline-flex; gap: 8px; }
+.shop-sort-button { min-height: 48px; padding: 0 18px; border: 1px solid var(--line); color: var(--brown); background: white; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease; }
+.shop-sort-button:hover { border-color: var(--green-dark); }
+.shop-sort-button[aria-pressed="true"] { color: white; border-color: var(--green-deep); background: var(--green-deep); }
+.shop-sort-button:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 3px; }
+
 .shop-search {
   display: flex;
   align-items: center;
