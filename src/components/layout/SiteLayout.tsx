@@ -7,6 +7,7 @@ import CartDrawer from "@/components/CartDrawer";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteNavigation from "@/components/layout/SiteNavigation";
 import FloatingSupport from "@/components/FloatingSupport";
+import FlashSaleAnnouncement from "@/components/FlashSaleAnnouncement";
 import { PATHS } from "@/config/paths";
 import { cartItemsAtom, cartDrawerOpenAtom } from "@/stores/cartStore";
 
@@ -46,8 +47,10 @@ export default function SiteLayout() {
   useEffect(() => {
     if (menuOpen && !menuRef.current?.open) menuRef.current?.showModal();
     if (!menuOpen && menuRef.current?.open) menuRef.current.close();
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
   }, [menuOpen]);
 
   return (
@@ -87,6 +90,7 @@ export default function SiteLayout() {
       <SiteFooter />
       {!menuOpen && !cartOpen && <FloatingSupport />}
       <CartDrawer />
+      <FlashSaleAnnouncement items={content?.flashSales} enabled={!menuOpen && !cartOpen && !cms.isError} />
     </div>
   );
 }

@@ -1184,6 +1184,7 @@ input:focus-visible {
 
 .section.flash-sale-section {
   background: var(--paper);
+  scroll-margin-top: 130px;
 }
 
 .flash-sale-section .commerce-heading {
