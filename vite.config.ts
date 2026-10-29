@@ -20,6 +20,16 @@ export default defineConfig({
       });
     },
   }],
+  // Let phones use the local public API through the storefront's LAN address.
+  server: {
+    proxy: {
+      "/cms-api/api/public/": {
+        target: "http://localhost:4300",
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/cms-api/, ""),
+      },
+    },
+  },
   build: { manifest: true },
   resolve: {
     alias: {

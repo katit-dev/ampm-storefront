@@ -1,16 +1,25 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { FiChevronDown, FiChevronRight } from "react-icons/fi";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { NAVIGATION, type NavigationItem } from "@/config/routes.config";
 import { PATHS } from "@/config/paths";
 
 import CmsLink from "@/components/CmsLink";
-type Props = { mobile?: boolean; onNavigate?: () => void; items?: NavigationItem[] };
+type Props = {
+  mobile?: boolean;
+  onNavigate?: () => void;
+  items?: NavigationItem[];
+};
 
-export default function SiteNavigation({ mobile = false, onNavigate, items = NAVIGATION }: Props) {
+export default function SiteNavigation({
+  mobile = false,
+  onNavigate,
+  items = NAVIGATION,
+}: Props) {
   const navRef = useRef<HTMLElement>(null);
   const variant = mobile ? "mobile" : "desktop";
   const location = useLocation();
+  const navigate = useNavigate();
   const currentParams = new URLSearchParams(location.search);
 
   function closeDropdowns() {
@@ -39,7 +48,21 @@ export default function SiteNavigation({ mobile = false, onNavigate, items = NAV
   }, []);
 
   function renderLink(item: NavigationItem, className?: string) {
-    const onClick = () => {
+    const onClick = (event: MouseEvent<HTMLAnchorElement>) => {
+      const internal = item.to.startsWith("/") && !item.to.startsWith("//");
+      const sameTabClick =
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey &&
+        !item.openInNewTab;
+      // Navigate before hiding the touched link. Do not rely on focus or the
+      // anchor's default action after the mobile drawer has started closing.
+      if (mobile && internal && sameTabClick && !event.defaultPrevented) {
+        event.preventDefault();
+        navigate(item.to);
+      }
       closeDropdowns();
       onNavigate?.();
     };
@@ -88,17 +111,21 @@ export default function SiteNavigation({ mobile = false, onNavigate, items = NAV
               )}
             </summary>
             <ul className="nav-panel">
-              <li className="nav-panel__all">
-                {renderLink({
-                  ...item,
-                  label:
-                    depth === 0
-                      ? item.to === PATHS.SHOP
-                        ? "Tất cả sản phẩm"
-                        : item.to === PATHS.NEWS ? "Tất cả tin tức" : `Tất cả ${item.label.toLocaleLowerCase("vi")}`
-                      : `Tất cả ${item.label.toLocaleLowerCase("vi")}`,
-                })}
-              </li>
+              {item.to.trim() && item.to !== "#" && (
+                <li className="nav-panel__all">
+                  {renderLink({
+                    ...item,
+                    label:
+                      depth === 0
+                        ? item.to === PATHS.SHOP
+                          ? "Tất cả sản phẩm"
+                          : item.to === PATHS.NEWS
+                            ? "Tất cả tin tức"
+                            : `Tất cả ${item.label.toLocaleLowerCase("vi")}`
+                        : `Tất cả ${item.label.toLocaleLowerCase("vi")}`,
+                  })}
+                </li>
+              )}
               {renderItems(item.children, depth + 1)}
             </ul>
           </details>
@@ -119,7 +146,16 @@ export default function SiteNavigation({ mobile = false, onNavigate, items = NAV
       }
       aria-label={mobile ? "Điều hướng di động" : "Điều hướng chính"}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget))
+        // The mobile drawer is dismissed explicitly; a touch may move focus to
+        // body or another element before click. Keep the target available.
+        if (mobile) return;
+        // A touch can blur the summary without focusing the link. Hiding the
+        // panel here would remove the link before the browser dispatches click.
+        const nextTarget = event.relatedTarget;
+        if (
+          nextTarget instanceof Node &&
+          !event.currentTarget.contains(nextTarget)
+        )
           closeDropdowns();
       }}
       onKeyDown={(event) => {

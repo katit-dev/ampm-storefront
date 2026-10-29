@@ -8,6 +8,8 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import SiteNavigation from "@/components/layout/SiteNavigation";
 import FloatingSupport from "@/components/FloatingSupport";
 import FlashSaleAnnouncement from "@/components/FlashSaleAnnouncement";
+import ContentPreviewPopup from "@/components/ContentPreviewPopup";
+import { contentPreviewAtom } from "@/stores/contentPreviewStore";
 import { PATHS } from "@/config/paths";
 import { cartItemsAtom, cartDrawerOpenAtom } from "@/stores/cartStore";
 
@@ -28,6 +30,8 @@ export default function SiteLayout() {
   const lastVisit = useRef<string | null>(null);
   const visitPath = location.pathname + location.search;
   useEffect(() => {
+    // Plain HTTP on a LAN does not expose randomUUID; analytics must not break the page.
+    if (typeof window.crypto?.randomUUID !== "function") return;
     if (lastVisit.current === visitPath) return;
     lastVisit.current = visitPath;
     // A page view is counted once; StrictMode and CMS previews do not add visits.
@@ -36,6 +40,7 @@ export default function SiteLayout() {
   const cartItems = useAtomValue(cartItemsAtom);
   const cartCount = cartItems.filter(item => content?.products?.some(product => product.id === item.productId)).reduce((count, item) => count + item.quantity, 0);
   const cartOpen = useAtomValue(cartDrawerOpenAtom);
+  const contentPreview = useAtomValue(contentPreviewAtom);
   const setCartOpen = useSetAtom(cartDrawerOpenAtom);
 
   useEffect(() => {
@@ -46,8 +51,12 @@ export default function SiteLayout() {
 
   useEffect(() => {
     if (menuOpen && !menuRef.current?.open) menuRef.current?.showModal();
-    if (!menuOpen && menuRef.current?.open) menuRef.current.close();
-    if (!menuOpen) return;
+    if (!menuOpen) {
+      if (menuRef.current?.open) menuRef.current.close();
+      menuRef.current?.querySelectorAll<HTMLDetailsElement>("details[open]")
+        .forEach(details => { details.open = false; });
+      return;
+    }
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previousOverflow; };
@@ -90,7 +99,8 @@ export default function SiteLayout() {
       <SiteFooter />
       {!menuOpen && !cartOpen && <FloatingSupport />}
       <CartDrawer />
-      <FlashSaleAnnouncement items={content?.flashSales} enabled={!menuOpen && !cartOpen && !cms.isError} />
+      <ContentPreviewPopup />
+      <FlashSaleAnnouncement items={content?.flashSales} enabled={!menuOpen && !cartOpen && !contentPreview && !cms.isError} />
     </div>
   );
 }
