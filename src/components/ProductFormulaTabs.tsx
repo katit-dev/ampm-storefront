@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Product } from "@/types/Product";
+import { useContentPreview } from "@/hooks/useContentPreview";
 
 const FORMULA_TABS = [
   { id: "overview", label: "Tổng quan sản phẩm" },
@@ -16,12 +17,30 @@ export default function ProductFormulaTabs({ product }: { product: Product }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const content: Record<FormulaTabId, string> = {
     overview: product.description.trim(),
-    ingredients: product.ingredients.map(value => value.trim()).filter(Boolean).join("\n\n"),
+    ingredients: product.ingredients
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .join("\n\n"),
     usage: product.usageInstructions?.trim() || "",
-    benefits: product.benefits.map(value => value.trim()).filter(Boolean).join("\n\n"),
+    benefits: product.benefits
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .join("\n\n"),
   };
-  const tabs = FORMULA_TABS.filter(tab => content[tab.id]);
-  const selectedTab = tabs.some(tab => tab.id === activeTab) ? activeTab : tabs[0]?.id;
+  const tabs = FORMULA_TABS.filter((tab) => content[tab.id]);
+  const selectedTab = tabs.some((tab) => tab.id === activeTab)
+    ? activeTab
+    : tabs[0]?.id;
+  const preview = useContentPreview(
+    selectedTab
+      ? {
+          image: product.image,
+          title: tabs.find((tab) => tab.id === selectedTab)!.label,
+          description: content[selectedTab],
+          imageAlt: product.name,
+        }
+      : undefined,
+  );
 
   function handleTabKeyDown(
     event: KeyboardEvent<HTMLButtonElement>,
@@ -47,7 +66,10 @@ export default function ProductFormulaTabs({ product }: { product: Product }) {
     event.preventDefault();
     setActiveTab(tabs[nextIndex].id);
     tabRefs.current[nextIndex]?.focus({ preventScroll: true });
-    tabRefs.current[nextIndex]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    tabRefs.current[nextIndex]?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
   }
 
   if (!tabs.length) return null;
@@ -95,7 +117,12 @@ export default function ProductFormulaTabs({ product }: { product: Product }) {
             inert={selectedTab !== tab.id}
             tabIndex={selectedTab === tab.id ? 0 : -1}
           >
-            <p className="formula-story__text">{content[tab.id]}</p>
+            <p
+              className="formula-story__text"
+              {...(selectedTab === tab.id ? preview.detailsHold : {})}
+            >
+              {content[tab.id]}
+            </p>
           </div>
         ))}
       </div>

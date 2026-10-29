@@ -7,10 +7,12 @@ import {
   FiPlus,
   FiShield,
   FiTruck,
+  FiZoomIn,
 } from "react-icons/fi";
 import { Link, useParams } from "react-router-dom";
 import ProductCard from "@/components/ProductCard";
 import ProductFormulaTabs from "@/components/ProductFormulaTabs";
+import { useProductPreview } from "@/hooks/useProductPreview";
 import { PATHS } from "@/config/paths";
 import { useProducts } from "@/hooks/data/useProductHooks";
 import { useProduct } from "@/hooks/data/useProductHooks";
@@ -27,6 +29,7 @@ export default function ProductDetailPage() {
   const catalog = useProducts();
   const { slug } = useParams();
   const query = useProduct(slug);
+  const preview = useProductPreview(query.data ?? undefined);
   const [quantity, setQuantity] = useState(1);
   const addToCart = useSetAtom(addToCartAtom);
   const updateQuantity = useSetAtom(updateCartQuantityAtom);
@@ -70,7 +73,8 @@ export default function ProductDetailPage() {
           {product.badge ? (
             <span className="product-detail__badge">{product.badge}</span>
           ) : null}
-          <img src={product.image} alt={product.name} />
+          <img src={product.image} alt={product.name} {...preview.imageHold} />
+          <button type="button" className="product-preview-button" aria-label={`Giữ để xem ảnh ${product.name}`} {...preview.imageHold} onClick={event => event.preventDefault()}><FiZoomIn aria-hidden="true" /> Giữ để xem</button>
           <span className="product-detail__watermark">PAXMOLY</span>
         </div>
         <div className="product-detail__content">
@@ -168,6 +172,7 @@ export default function ProductDetailPage() {
             <img
               src={product.image}
               alt={`${product.name} — công thức nổi bật`}
+              {...preview.imageHold}
             />
             <span className="formula-story__note formula-story__note--bottom">
               CONCENTRATED · DAILY CARE

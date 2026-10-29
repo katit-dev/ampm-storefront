@@ -2,6 +2,7 @@ import { FiArrowRight } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { PATHS } from "@/config/paths";
 import PicareProductStamp from "@/components/PicareProductStamp";
+import { useContentPreview } from "@/hooks/useContentPreview";
 import {
   formatNewsDate,
   getArticleReadMinutes,
@@ -18,6 +19,12 @@ export default function NewsCard({
   featured?: boolean;
 }) {
   const href = PATHS.newsArticle(article.slug);
+  const preview = useContentPreview({
+    image: article.image,
+    imageAlt: article.imageAlt,
+    title: article.title,
+    description: article.description,
+  });
   return (
     <article
       className={featured ? "news-card news-card--featured" : "news-card"}
@@ -29,11 +36,13 @@ export default function NewsCard({
           hasNewsPicareStamp(article) ? "news-image--stamped" : "",
         ].join(" ")}
         to={href}
+        {...preview.imageHold}
         aria-label={`Đọc bài: ${article.title}`}
       >
         {hasNewsPicareStamp(article) && <PicareProductStamp />}
         <img
           src={article.image}
+          draggable={false}
           alt={article.imageAlt}
           width="640"
           height="400"
@@ -49,9 +58,13 @@ export default function NewsCard({
           <span>· {getArticleReadMinutes(article)} phút đọc</span>
         </p>
         <h2>
-          <Link to={href}>{article.title}</Link>
+          <Link to={href} {...preview.detailsHold}>
+            {article.title}
+          </Link>
         </h2>
-        <p className="news-card__description">{article.description}</p>
+        <p className="news-card__description" {...preview.detailsHold}>
+          {article.description}
+        </p>
         <Link className="news-read-link" to={href}>
           Đọc bài viết <FiArrowRight aria-hidden="true" />
         </Link>

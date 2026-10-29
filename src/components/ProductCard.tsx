@@ -1,10 +1,11 @@
 import { useSetAtom } from "jotai";
-import { FiArrowUpRight, FiPlus } from "react-icons/fi";
+import { FiArrowUpRight, FiPlus, FiZoomIn } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { PATHS } from "@/config/paths";
 import { addToCartAtom } from "@/stores/cartStore";
 import type { Product } from "@/types/Product";
 import { getDiscountPercent } from "@/utils/pricing";
+import { useProductPreview } from "@/hooks/useProductPreview";
 
 const price = new Intl.NumberFormat("vi-VN", {
   style: "currency",
@@ -22,6 +23,7 @@ export default function ProductCard({
   lineLabel?: string;
 }) {
   const addToCart = useSetAtom(addToCartAtom);
+  const preview = useProductPreview(product);
   const summary = [lineLabel || product.categoryLabel, product.concern].filter(Boolean).join(" · ");
   const discountPercent = getDiscountPercent(
     product.price,
@@ -35,6 +37,7 @@ export default function ProductCard({
       <Link
         to={PATHS.product(product.slug)}
         className="product-card__media"
+        {...preview.imageHold}
         style={{ "--product-tone": product.tone } as React.CSSProperties}
         aria-label={`Xem ${product.name}`}
       >
@@ -53,6 +56,7 @@ export default function ProductCard({
         <img
           src={product.image}
           alt={product.name}
+          draggable={false}
           loading={priority ? "eager" : "lazy"}
         />
         <span className="product-card__view" aria-hidden="true">
@@ -67,12 +71,14 @@ export default function ProductCard({
           <Link
             to={PATHS.product(product.slug)}
             className="product-card__title"
+            {...preview.detailsHold}
             title={product.name}
           >
             {product.name}
           </Link>
-          <p className="product-card__subtitle" title={product.shortName}>{product.shortName}</p>
+          <p className="product-card__subtitle" title={product.shortName} {...preview.detailsHold}>{product.shortName}</p>
         </div>
+        <button type="button" className="product-preview-button" aria-label={`Giữ để xem ${product.name}`} {...preview.detailsHold} onClick={event => event.preventDefault()}><FiZoomIn aria-hidden="true" /> Giữ để xem</button>
         <div className="product-card__bottom">
           <div className="product-card__price">
             <strong>{price.format(product.price)}</strong>

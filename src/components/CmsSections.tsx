@@ -3,6 +3,7 @@ import { FiArrowRight } from "react-icons/fi";
 import CmsLink from "./CmsLink";
 import FlashSaleCountdown from "./FlashSaleCountdown";
 import ProductCard from "./ProductCard";
+import SkinNeedCard from "./SkinNeedCard";
 import { catalogProducts } from "@/apis/product.service";
 import { subscribeNewsletter, type CmsItem, type CmsContent } from "@/hooks/data/useCmsContent";
 import "./cms-content.css";
@@ -49,10 +50,7 @@ export function CmsSkinNeeds({ section, items = [] }: { section?: CmsItem | null
   if (!section || !items.length) return null;
   return <section className="section category-section skin-needs-section" id="nhu-cau-lan-da"><div className="container-wide">
     <div className="commerce-heading commerce-heading--center"><h2>{section.title}</h2></div>
-    <div className="skin-needs-grid">{items.map(item => <CmsLink key={item.id} data-cms-record={item.id} to={item.linkUrl || "#"} openInNewTab={item.openInNewTab} className="skin-need-card">
-      {item.imageUrl && <div className="skin-need-card__media"><img src={item.imageUrl} alt={item.imageAlt || ""} loading="lazy" /></div>}
-      <div className="skin-need-card__body"><h3>{item.title}</h3><span>{section.linkLabel}<FiArrowRight aria-hidden="true" /></span></div>
-    </CmsLink>)}</div>
+    <div className="skin-needs-grid">{items.map(item => <SkinNeedCard key={item.id} item={item} linkLabel={section.linkLabel} />)}</div>
   </div></section>;
 }
 export function CmsNewsletter({ item }: { item: CmsItem | null | undefined }) {
