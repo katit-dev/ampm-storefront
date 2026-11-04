@@ -222,7 +222,7 @@
 
 .flash-sale-popup__dismiss:hover { color: var(--brown); text-decoration: underline; text-underline-offset: 4px; }
 .flash-sale-popup button:focus-visible { outline: 3px solid var(--green-dark); outline-offset: 3px; }
-.flash-sale-popup .flash-sale-popup__close:focus-visible { outline-color: var(--white); }
+.flash-sale-popup .flash-sale-popup__close:focus-visible { outline: 1px solid var(--white); outline-offset: -1px; }
 .flash-sale-popup__body:focus-visible { outline: 2px solid var(--green-dark); outline-offset: -4px; }
 
 .flash-sale-popup--multiple { width: min(620px, calc(100vw - var(--popup-left) - var(--popup-right))); }

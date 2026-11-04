@@ -1,6 +1,6 @@
 import { NEWS_ARTICLES, getNewsCategory } from "@/data/news";
 
-export const SITE_ORIGIN = "https://paxmoly-storefront.vercel.app";
+export const SITE_ORIGIN = "https://paxmoly.vn";
 export const DEFAULT_TITLE = "PaxMoly Vietnam | Serum & Mask Pack Hàn Quốc";
 export const DEFAULT_DESCRIPTION =
   "PaxMoly Vietnam - Serum và mặt nạ Hàn Quốc với hoạt chất rõ ràng, dễ chọn theo nhu cầu da.";

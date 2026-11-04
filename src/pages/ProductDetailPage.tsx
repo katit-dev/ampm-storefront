@@ -13,6 +13,7 @@ import { Link, useParams } from "react-router-dom";
 import ProductCard from "@/components/ProductCard";
 import ProductFormulaTabs from "@/components/ProductFormulaTabs";
 import { useProductPreview } from "@/hooks/useProductPreview";
+import ExpandableText from "@/components/ExpandableText";
 import { PATHS } from "@/config/paths";
 import { useProducts } from "@/hooks/data/useProductHooks";
 import { useProduct } from "@/hooks/data/useProductHooks";
@@ -48,6 +49,8 @@ export default function ProductDetailPage() {
     );
 
   const product = query.data;
+  const subtitleSource = product.shortName || product.name;
+  const subtitle = subtitleSource.match(/\bPAX\s*MOLY\b[\s\S]*/i)?.[0].trim() || subtitleSource.trim();
   const discountPercent = getDiscountPercent(
     product.price,
     product.compareAtPrice,
@@ -82,7 +85,7 @@ export default function ProductDetailPage() {
             {product.categoryLabel} · {product.volume}
           </p>
           <h1>{product.name}</h1>
-          <p className="product-detail__subtitle">{product.shortName}</p>
+          <p className="product-detail__subtitle">{subtitle}</p>
           <div className="product-detail__price">
             <strong>{price.format(product.price)}</strong>
             {discountPercent && product.compareAtPrice ? (
@@ -98,7 +101,7 @@ export default function ProductDetailPage() {
               </span>
             ) : null}
           </div>
-          <p className="product-detail__description">{product.description}</p>
+          <ExpandableText key={product.id} text={product.description} collapsedLines={4} className="product-detail__description" />
 
           <div className="ingredient-row">
             {product.ingredients.map((ingredient) => (

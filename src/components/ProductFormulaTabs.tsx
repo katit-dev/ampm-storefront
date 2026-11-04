@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Product } from "@/types/Product";
 import { useContentPreview } from "@/hooks/useContentPreview";
+import ExpandableText from "./ExpandableText";
 
 const FORMULA_TABS = [
   { id: "overview", label: "Tổng quan sản phẩm" },
@@ -117,12 +118,15 @@ export default function ProductFormulaTabs({ product }: { product: Product }) {
             inert={selectedTab !== tab.id}
             tabIndex={selectedTab === tab.id ? 0 : -1}
           >
-            <p
-              className="formula-story__text"
-              {...(selectedTab === tab.id ? preview.detailsHold : {})}
-            >
-              {content[tab.id]}
-            </p>
+            {tab.id === "overview" ? (
+              <ExpandableText text={content.overview} collapsedLines={8} className="formula-story__text" textProps={selectedTab === tab.id ? preview.detailsHold : {}} />
+            ) : tab.id === "benefits" ? (
+              <ul className="formula-story__text formula-story__list" {...(selectedTab === tab.id ? preview.detailsHold : {})}>
+                {product.benefits.map(value => value.trim()).filter(Boolean).map((benefit, index) => (
+                  <li key={index}>{benefit.replace(/^[•·–—-]\s*/, "")}</li>
+                ))}
+              </ul>
+            ) : <p className="formula-story__text" {...(selectedTab === tab.id ? preview.detailsHold : {})}>{content[tab.id]}</p>}
           </div>
         ))}
       </div>

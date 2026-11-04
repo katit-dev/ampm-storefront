@@ -13,11 +13,11 @@ export default function HomePage() {
   if (cms.isError) return <div className="empty-state empty-state--page" role="alert"><h1>Không thể tải nội dung website</h1><p>Vui lòng kiểm tra kết nối CMS.</p><button className="button button--outline" onClick={() => void cms.refetch()}>Thử lại</button></div>;
   if (!content) return <div className="detail-loading" role="status" aria-label="Đang tải nội dung CMS" />;
   const products = catalogProducts(content);
-  const featured = products.filter(product => product.isFeatured);
+  const featured = products.filter(product => product.isFeatured).slice(0, 5);
   return <>
     {content.banners?.map(item => <CmsBanner key={item.id} item={item} />)}
-    <CmsFlashSales items={content.flashSales} productTypes={content.productTypes} />
     <StoreAssurance />
+    <CmsFlashSales items={content.flashSales} productTypes={content.productTypes} />
     {featured.length > 0 && <section className="section best-seller-section" id="ban-chay"><div className="container-wide">
       <div className="commerce-heading"><h2>Sản phẩm nổi bật</h2><Link className="text-link" to={PATHS.SHOP}>Xem sản phẩm <FiArrowRight /></Link></div>
       <div className="product-grid">{featured.map(product => <ProductCard key={product.id} product={product} />)}</div>
@@ -26,7 +26,7 @@ export default function HomePage() {
     {content.featuredLines?.map(item => {
       const line = content.productLines?.find(line => line.id === item.productLineId);
       if (!line) return null;
-      const lineProducts = products.filter(product => product.productLineId === line.id);
+      const lineProducts = products.filter(product => product.productLineId === line.id).slice(0, 5);
       return <section key={item.id} data-cms-record={item.id} data-cms-module="featuredLines" aria-label={"Dòng sản phẩm " + line.name}>
         <CmsBanner item={item} module="featuredLines" />
         <div className="section"><div className="container-wide">

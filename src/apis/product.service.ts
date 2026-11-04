@@ -4,9 +4,10 @@ import type { Product, ProductBodyArea, ProductCategory, ProductSkinType } from 
 export interface ProductFilters {
   collection?: string; category?: ProductCategory | "all"; search?: string; concern?: string;
   skinType?: ProductSkinType; bodyArea?: ProductBodyArea; minPrice?: number; maxPrice?: number;
-  discountOnly?: boolean; sort?: "featured" | "bestSeller" | "newest" | "priceAsc" | "priceDesc";
+  flashSaleOnly?: boolean; discountOnly?: boolean; sort?: "featured" | "bestSeller" | "newest" | "priceAsc" | "priceDesc";
 }
-const lines = (value?: string) => value ? value.split(/\r?\n/).map(line => line.trim()).filter(Boolean) : [];
+const lines = (value?: string) => value ? value.split(/\r?\n/).map(line => line.trim().replace(/^(?:[-–—•·●▪*]\s*|\.\s+)+/u, "").trim()).filter(Boolean) : [];
+const introduction = (value?: string) => value?.split(/(?:^|\s)\d+[.)]\s*(?:Thành phần|Công dụng|Hướng dẫn sử dụng|Hướng dẫn bảo quản|Bảo quản|Quy cách)\s*:/iu, 1)[0].trim() || "";
 export function catalogProducts(content: Pick<CmsContent, "products" | "productTypes">, now = Date.now()): Product[] {
   return (content.products ?? []).flatMap((row: CatalogProduct) => {
     const variant = row.variants[0];
@@ -20,13 +21,13 @@ export function catalogProducts(content: Pick<CmsContent, "products" | "productT
       id: row.id, slug: row.slug, name: row.name, shortName: row.shortName || "",
       category: category?.code || "", categoryLabel: category?.name || "",
       skinTypes: row.suitableSkinTypes?.split(/[,;\n]/).map(value => value.trim()).filter(Boolean),
-      concern: row.suitableSkinTypes || "", description: row.description || "",
+      concern: row.suitableSkinTypes || "", description: introduction(row.description),
       volume: variant.name || variant.packaging || "", price,
       compareAtPrice: listPrice > price ? listPrice : undefined,
       image: row.imageUrl, badge: row.displayLabel || undefined, tone: "var(--color-surface)",
       ingredients: lines(row.keyIngredients), fullIngredients: row.ingredients || "",
       benefits: lines(row.benefits), usageInstructions: row.usageInstructions || "",
-      isFeatured: row.isFeatured, isBestSeller: row.isBestSeller, publishedAt: row.publishedAt, productLineId: row.productLineId,
+      isFlashSale: flashActive, isFeatured: row.isFeatured, isBestSeller: row.isBestSeller, publishedAt: row.publishedAt, productLineId: row.productLineId,
     }];
   });
 }
@@ -42,6 +43,7 @@ export async function getProducts(filters: ProductFilters = {}, signal?: AbortSi
       && (!filters.skinType || Boolean(product.skinTypes?.includes(filters.skinType)))
       && (!filters.bodyArea || product.bodyArea === filters.bodyArea)
       && product.price >= (filters.minPrice ?? 0) && product.price <= (filters.maxPrice ?? Infinity)
+      && (!filters.flashSaleOnly || product.isFlashSale === true)
       && (!filters.discountOnly || Boolean(product.compareAtPrice && product.compareAtPrice > product.price));
   });
   if (filters.sort === "bestSeller") products.sort((a, b) => Number(Boolean(b.isBestSeller)) - Number(Boolean(a.isBestSeller)));

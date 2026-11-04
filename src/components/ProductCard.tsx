@@ -24,7 +24,7 @@ export default function ProductCard({
 }) {
   const addToCart = useSetAtom(addToCartAtom);
   const preview = useProductPreview(product);
-  const summary = [lineLabel || product.categoryLabel, product.concern].filter(Boolean).join(" · ");
+  const summary = lineLabel || product.categoryLabel;
   const discountPercent = getDiscountPercent(
     product.price,
     product.compareAtPrice,

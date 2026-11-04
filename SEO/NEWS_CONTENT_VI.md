@@ -20,6 +20,6 @@ Bộ lọc chuyên mục dùng query, canonical về trang tin chính và noinde
 
 Build tạo `dist/sitemap.xml` và `dist/robots.txt`. `vercel.json` chuyển các đường dẫn tin tức đến HTML dựng sẵn; các trang cửa hàng khác giữ cách hoạt động trước đây. Chưa bổ sung prerender hoặc SEO riêng cho toàn bộ cửa hàng.
 
-Tên miền chuẩn đang là `https://paxmoly-storefront.vercel.app`, khai báo ở `src/utils/news-seo.ts`. Nếu chuyển sang tên miền riêng, sửa giá trị này và build lại trước khi gửi sitemap mới.
+Tên miền chuẩn là `https://paxmoly.vn`, khai báo ở `src/utils/news-seo.ts`. Robots.txt, sitemap, canonical và metadata trang tin tức dùng chung giá trị này; cần build và triển khai lại khi đổi domain.
 
 Sau khi triển khai, xác nhận Google Search Console, gửi sitemap và kiểm tra URL. Chưa có xác nhận lập chỉ mục hoặc bảo đảm thứ hạng tìm kiếm.

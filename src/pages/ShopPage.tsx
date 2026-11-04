@@ -45,12 +45,14 @@ export default function ShopPage() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [discountOnly, setDiscountOnly] = useState(false);
   const [draftDiscountOnly, setDraftDiscountOnly] = useState(false);
+  const flashSaleOnly = params.get("flashSale") === "1";
+  const [draftFlashSaleOnly, setDraftFlashSaleOnly] = useState(flashSaleOnly);
   const [sort, setSort] = useState<SortOrder>("featured");
   const [draftSort, setDraftSort] = useState<SortOrder>("featured");
   const searchRef = useRef<HTMLInputElement>(null);
   const filterPopoverRef = useRef<HTMLDivElement>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
-  const query = useProducts({ collection: collection?.id, category, skinType, bodyArea, search, concern, minPrice: minPrice || undefined, maxPrice: maxPrice < MAX_PRICE ? maxPrice : undefined, discountOnly, sort });
+  const query = useProducts({ collection: collection?.id, category, skinType, bodyArea, search, concern, minPrice: minPrice || undefined, maxPrice: maxPrice < MAX_PRICE ? maxPrice : undefined, discountOnly, flashSaleOnly, sort });
 
   useEffect(() => {
     if (params.get("focus") === "search") searchRef.current?.focus();
@@ -75,7 +77,7 @@ export default function ShopPage() {
     };
   }, [filterOpen]);
 
-  const changeCategory = (next: CategoryFilter, nextConcern = concern, nextSkin: ProductSkinType | "" = skinType ?? "", nextArea: ProductBodyArea | "" = bodyArea ?? "", nextCollection = collection?.id ?? "") => {
+  const changeCategory = (next: CategoryFilter, nextConcern = concern, nextSkin: ProductSkinType | "" = skinType ?? "", nextArea: ProductBodyArea | "" = bodyArea ?? "", nextCollection = collection?.id ?? "", nextFlashSaleOnly = flashSaleOnly) => {
     const newParams = new URLSearchParams(params);
     newParams.delete("focus");
     if (next === "all") newParams.delete("category"); else newParams.set("category", next);
@@ -83,6 +85,7 @@ export default function ShopPage() {
     if (nextSkin) newParams.set("skin", nextSkin); else newParams.delete("skin");
     if (nextArea) newParams.set("area", nextArea); else newParams.delete("area");
     if (nextCollection) newParams.set("collection", nextCollection); else newParams.delete("collection");
+    if (nextFlashSaleOnly) newParams.set("flashSale", "1"); else newParams.delete("flashSale");
     setParams(newParams, { replace: true });
   };
 
@@ -96,16 +99,17 @@ export default function ShopPage() {
     setFilterOpen(false);
     setDiscountOnly(false);
     setDraftDiscountOnly(false);
+    setDraftFlashSaleOnly(false);
     setSort("featured");
     setDraftSort("featured");
     setDraftCategory("all");
     setDraftSkinType("");
     setDraftBodyArea("");
     setDraftCollection("");
-    changeCategory("all", "", "", "", "");
+    changeCategory("all", "", "", "", "", false);
   };
 
-  const activeFilterCount = Number(Boolean(collection)) + Number(category !== "all") + Number(Boolean(concern)) + Number(Boolean(skinType)) + Number(Boolean(bodyArea)) + Number(minPrice > 0 || maxPrice < MAX_PRICE) + Number(discountOnly) + Number(sort !== "featured");
+  const activeFilterCount = Number(Boolean(collection)) + Number(category !== "all") + Number(Boolean(concern)) + Number(Boolean(skinType)) + Number(Boolean(bodyArea)) + Number(minPrice > 0 || maxPrice < MAX_PRICE) + Number(discountOnly) + Number(flashSaleOnly) + Number(sort !== "featured");
   const openFilters = () => {
     if (filterOpen) { setFilterOpen(false); return; }
     setDraftCategory(category);
@@ -116,11 +120,12 @@ export default function ShopPage() {
     setDraftMinPrice(minPrice);
     setDraftMaxPrice(maxPrice);
     setDraftDiscountOnly(discountOnly);
+    setDraftFlashSaleOnly(flashSaleOnly);
     setDraftSort(sort);
     setFilterOpen(true);
   };
   const applyFilters = () => {
-    changeCategory(draftCategory, draftConcern, draftSkinType, draftBodyArea, draftCollection);
+    changeCategory(draftCategory, draftConcern, draftSkinType, draftBodyArea, draftCollection, draftFlashSaleOnly);
     setMinPrice(draftMinPrice);
     setMaxPrice(draftMaxPrice >= MAX_PRICE ? null : draftMaxPrice);
     setDiscountOnly(draftDiscountOnly);
@@ -172,12 +177,13 @@ export default function ShopPage() {
                       <select value={draftSort} onChange={(event) => setDraftSort(event.target.value as SortOrder)}><option value="featured">Nổi bật</option><option value="bestSeller">Bán chạy</option><option value="newest">Mới nhất</option><option value="priceAsc">Giá thấp đến cao</option><option value="priceDesc">Giá cao đến thấp</option></select>
                     </label>
                     <label className="shop-filter-discount"><input type="checkbox" checked={draftDiscountOnly} onChange={(event) => setDraftDiscountOnly(event.target.checked)} /> Đang giảm giá</label>
+                    <label className="shop-filter-discount"><input type="checkbox" checked={draftFlashSaleOnly} onChange={(event) => setDraftFlashSaleOnly(event.target.checked)} /> Đang Flash Sale</label>
                     <div className="shop-filter-actions"><button type="button" onClick={clearFilters}>Xóa bộ lọc</button><button type="button" onClick={applyFilters}>Áp dụng</button></div>
                   </div>
                 ) : null}
               </div>
-              <div className="shop-sort-buttons" role="group" aria-label="Sắp xếp nhanh">
-                {([{ value: "bestSeller", label: "Bán chạy" }, { value: "newest", label: "Mới nhất" }] as const).map(option => <button key={option.value} type="button" className="shop-sort-button" aria-pressed={sort === option.value} onClick={() => { const next = sort === option.value ? "featured" : option.value; setSort(next); setDraftSort(next); }}>{option.label}</button>)}
+              <div className="shop-sort-buttons" role="group" aria-label="Lọc nhanh">
+                <button type="button" className="shop-sort-button" aria-pressed={flashSaleOnly} onClick={() => { changeCategory(category, concern, skinType ?? "", bodyArea ?? "", collection?.id ?? "", !flashSaleOnly); setDraftFlashSaleOnly(!flashSaleOnly); }}>Flash Sale</button>
               </div>
             </div>
             <div className="shop-search">

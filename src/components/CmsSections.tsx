@@ -40,7 +40,7 @@ export function CmsFlashSales({ items = [], productTypes = [] }: { items?: CmsIt
         <FlashSaleCountdown startsAt={item.startsAt} endsAt={item.endsAt} showDigits={item.showCountdown !== false} onTick={setNow} />
       </div>
       <div className="container-wide flash-sale-section__products" id={productsId}>
-        {products.length ? <div className="product-grid flash-sale-grid">{products.map(({ product, skuId }) => <ProductCard key={skuId} product={product} />)}</div>
+        {products.length ? <div className="product-grid flash-sale-grid">{products.slice(0, 5).map(({ product, skuId }) => <ProductCard key={skuId} product={product} />)}</div>
           : <p className="flash-sale-section__empty">Ưu đãi đang được cập nhật.</p>}
       </div>
     </section>;
