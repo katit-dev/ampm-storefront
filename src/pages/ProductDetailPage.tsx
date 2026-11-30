@@ -100,9 +100,9 @@ export default function ProductDetailPage() {
               </span>
             ) : null}
           </div>
-          <ExpandableText key={product.id} text={product.description} collapsedLines={4} className="product-detail__description" />
+          <ExpandableText key={`description-${product.id}`} text={product.description} collapsedLines={4} className="product-detail__description" />
 
-          <ProductIngredients key={product.id} ingredients={product.ingredients} />
+          <ProductIngredients key={`ingredients-${product.id}`} ingredients={product.ingredients} />
 
           {product.benefits.length > 0 && <ul className="benefit-list">
             {product.benefits.map((benefit) => (
