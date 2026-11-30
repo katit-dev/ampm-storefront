@@ -5,8 +5,6 @@ import {
   FiCheck,
   FiMinus,
   FiPlus,
-  FiShield,
-  FiTruck,
   FiZoomIn,
 } from "react-icons/fi";
 import { Link, useParams } from "react-router-dom";
@@ -50,7 +48,7 @@ export default function ProductDetailPage() {
 
   const product = query.data;
   const subtitleSource = product.shortName || product.name;
-  const subtitle = subtitleSource.match(/\bPAX\s*MOLY\b[\s\S]*/i)?.[0].trim() || subtitleSource.trim();
+  const subtitle = subtitleSource.trim();
   const discountPercent = getDiscountPercent(
     product.price,
     product.compareAtPrice,
@@ -67,7 +65,7 @@ export default function ProductDetailPage() {
     <div className="product-detail-page">
       <div className="container-wide product-detail">
         <div
-          className="product-detail__media"
+          className={"product-detail__media" + (product.cardImageTreatment === "poster" ? " product-detail__media--poster" : "")}
           style={{ "--product-tone": product.tone } as React.CSSProperties}
         >
           <Link to={PATHS.SHOP} className="back-link">
@@ -78,16 +76,17 @@ export default function ProductDetailPage() {
           ) : null}
           <img src={product.image} alt={product.name} {...preview.imageHold} />
           <button type="button" className="product-preview-button" aria-label={`Giữ để xem ảnh ${product.name}`} {...preview.imageHold} onClick={event => event.preventDefault()}><FiZoomIn aria-hidden="true" /> Giữ để xem</button>
-          <span className="product-detail__watermark">PAXMOLY</span>
+
         </div>
         <div className="product-detail__content">
           <p className="eyebrow">
-            {product.categoryLabel} · {product.volume}
+            {[product.categoryLabel, product.volume].filter(Boolean).join(" · ")}
           </p>
           <h1>{product.name}</h1>
           <p className="product-detail__subtitle">{subtitle}</p>
-          <div className="product-detail__price">
-            <strong>{price.format(product.price)}</strong>
+            {product.isDemo && <p className="flash-demo-note">Demo · Giá minh họa</p>}
+            <div className="product-detail__price">
+            <strong>{product.priceAvailable === false ? "Giá đang cập nhật" : price.format(product.price)}</strong>
             {discountPercent && product.compareAtPrice ? (
               <del
                 aria-label={`Giá gốc ${price.format(product.compareAtPrice)}`}
@@ -109,16 +108,16 @@ export default function ProductDetailPage() {
             ))}
           </div>
 
-          <ul className="benefit-list">
+          {product.benefits.length > 0 && <ul className="benefit-list">
             {product.benefits.map((benefit) => (
               <li key={benefit}>
                 <FiCheck /> {benefit}
               </li>
             ))}
-          </ul>
+          </ul>}
 
           <div className="product-detail__buy">
-            <div className="quantity-control quantity-control--large">
+            {product.priceAvailable !== false && <div className="quantity-control quantity-control--large">
               <button
                 type="button"
                 onClick={() => setQuantity((value) => Math.max(1, value - 1))}
@@ -134,34 +133,21 @@ export default function ProductDetailPage() {
               >
                 <FiPlus />
               </button>
-            </div>
+            </div>}
             <button
               className="button button--primary button--buy"
               type="button"
+              disabled={product.priceAvailable === false}
               onClick={handleAdd}
             >
-              Thêm vào giỏ · {price.format(product.price * quantity)}
+              {product.priceAvailable === false ? "Giá đang cập nhật" : `Thêm vào giỏ · ${price.format(product.price * quantity)}`}
             </button>
           </div>
 
-          <div className="product-detail__assurance">
-            <div>
-              <FiTruck />
-              <span>
-                <strong>Giao hàng toàn quốc</strong>Phí hiển thị khi thanh toán
-              </span>
-            </div>
-            <div>
-              <FiShield />
-              <span>
-                <strong>Sản phẩm chính hãng</strong>Phân phối độc quyền bởi Picare
-              </span>
-            </div>
-          </div>
         </div>
       </div>
 
-      {(product.description.trim() || product.ingredients.some(value => value.trim()) || product.usageInstructions?.trim() || product.benefits.some(value => value.trim())) && <section
+      {(product.description.trim() || product.ingredients.some(value => value.trim()) || product.fullIngredients?.trim() || product.usageInstructions?.trim() || product.benefits.some(value => value.trim())) && <section
         className="formula-story"
         style={{ "--product-tone": product.tone } as React.CSSProperties}
       >
@@ -170,7 +156,7 @@ export default function ProductDetailPage() {
         </span>
         <div className="container-wide formula-story__grid">
           <ProductFormulaTabs key={product.id} product={product} />
-          <div className="formula-story__visual">
+          <div className={"formula-story__visual" + (product.cardImageTreatment === "poster" ? " formula-story__visual--poster" : "")}>
             <div className="formula-story__orbit" aria-hidden="true" />
             <img
               src={product.image}
@@ -178,7 +164,7 @@ export default function ProductDetailPage() {
               {...preview.imageHold}
             />
             <span className="formula-story__note formula-story__note--bottom">
-              CONCENTRATED · DAILY CARE
+              AMPM SKINCARE
             </span>
           </div>
         </div>

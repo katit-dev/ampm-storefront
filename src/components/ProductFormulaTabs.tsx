@@ -5,9 +5,9 @@ import ExpandableText from "./ExpandableText";
 
 const FORMULA_TABS = [
   { id: "overview", label: "Tổng quan sản phẩm" },
-  { id: "ingredients", label: "Hoạt chất nổi bật" },
+  { id: "ingredients", label: "Thành phần" },
   { id: "usage", label: "Hướng dẫn sử dụng" },
-  { id: "benefits", label: "Hiệu quả" },
+  { id: "benefits", label: "Công dụng" },
 ] as const;
 
 type FormulaTabId = (typeof FORMULA_TABS)[number]["id"];
@@ -17,12 +17,22 @@ export default function ProductFormulaTabs({ product }: { product: Product }) {
   const id = useId();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const content: Record<FormulaTabId, string> = {
-    overview: product.description.trim(),
-    ingredients: product.ingredients
-      .map((value) => value.trim())
-      .filter(Boolean)
-      .join("\n\n"),
-    usage: product.usageInstructions?.trim() || "",
+    overview: [
+      product.description.trim(),
+      product.skinTypes?.length ? "Loại da phù hợp:\n" + product.skinTypes.join("\n") : "",
+      product.packaging ? "Quy cách đóng gói: " + product.packaging : "",
+      product.manufacturer ? "Nơi sản xuất: " + product.manufacturer : "",
+      product.distributor ? "Nhập khẩu và phân phối bởi: " + product.distributor : "",
+    ].filter(Boolean).join("\n\n"),
+    ingredients: [
+      product.ingredients.length ? "Hoạt chất nổi bật: " + product.ingredients.join(", ") : "",
+      product.fullIngredients?.trim() ? "Thành phần (INCI):\n" + product.fullIngredients.trim() : "",
+    ].filter(Boolean).join("\n\n"),
+    usage: [
+      product.usageInstructions?.trim(),
+      product.precautions ? "Lưu ý: " + product.precautions : "",
+      product.storageInstructions ? "Bảo quản: " + product.storageInstructions : "",
+    ].filter(Boolean).join("\n\n"),
     benefits: product.benefits
       .map((value) => value.trim())
       .filter(Boolean)

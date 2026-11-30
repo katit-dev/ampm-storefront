@@ -5,18 +5,16 @@ import {
   formatNewsDate,
   getArticleReadMinutes,
   getNewsCategory,
-  hasNewsPicareStamp,
 } from "@/data/news";
 import { useProducts } from "@/hooks/data/useProductHooks";
 import NewsCard from "@/components/NewsCard";
 import NewsSeo from "@/components/NewsSeo";
 import ProductCard from "@/components/ProductCard";
-import PicareProductStamp from "@/components/PicareProductStamp";
 import NotFoundPage from "@/pages/NotFoundPage";
 import { useContentPreview } from "@/hooks/useContentPreview";
 
 const imageCaption =
-  "Hình ảnh minh họa sản phẩm; có sử dụng hình ảnh hỗ trợ AI.";
+  "Hình ảnh AMPM Skincare từ tài liệu thương hiệu.";
 
 export default function NewsArticlePage() {
   const catalog = useProducts();
@@ -70,7 +68,7 @@ export default function NewsArticlePage() {
           </Link>
           <h1>{article.title}</h1>
           <p className="news-meta">
-            Biên soạn cho PaxMoly Vietnam{" "}
+            Biên soạn cho AMPM Skincare{" "}
             <span>
               ·{" "}
               <time dateTime={article.published}>
@@ -85,14 +83,9 @@ export default function NewsArticlePage() {
           className={`container-wide news-article__cover news-article__cover--${article.imageStyle}`}
         >
           <div
-            className={
-              hasNewsPicareStamp(article)
-                ? "news-article__visual news-image--stamped"
-                : "news-article__visual"
-            }
+            className="news-article__visual"
             {...preview.imageHold}
           >
-            {hasNewsPicareStamp(article) && <PicareProductStamp />}
             <img
               src={article.image}
               draggable={false}
@@ -183,9 +176,7 @@ export default function NewsArticlePage() {
             <Link
               className="news-read-link"
               to={
-                article.category === "hoat-dong-noi-bat"
-                  ? `${PATHS.SHOP}?collection=cica`
-                  : PATHS.SHOP
+                PATHS.SHOP
               }
             >
               Xem cửa hàng →

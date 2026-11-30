@@ -17,13 +17,13 @@ export default function NewsPage() {
       <section className="shop-hero">
         <div className="container-wide shop-hero__inner">
           <div>
-            <p className="eyebrow eyebrow--line">Tin tức PaxMoly</p>
+            <p className="eyebrow eyebrow--line">Tin tức AMPM</p>
             <h1>{category?.label ?? "Tin tức & kiến thức chăm sóc da"}</h1>
           </div>
           <p>
             {category?.value === "review-san-pham"
               ? "Tìm hiểu sản phẩm từ thông tin danh mục. Các bài viết không thay thế đánh giá sau trải nghiệm thực tế."
-              : "Khám phá các dòng sản phẩm PaxMoly và kiến thức chăm sóc da có nguồn tham khảo."}
+              : "Khám phá các dòng sản phẩm AMPM và kiến thức chăm sóc da có nguồn tham khảo."}
           </p>
         </div>
       </section>
@@ -49,7 +49,8 @@ export default function NewsPage() {
             <p>{category?.label ?? "Bài viết mới nhất"}</p>
             <span>{articles.length} bài viết</span>
           </div>
-          {!category && <NewsCard article={articles[0]} featured />}
+          {!category && articles.length > 0 && <NewsCard article={articles[0]} featured />}
+          {articles.length === 0 && <p className="empty-state">Chuyên mục này đang được cập nhật.</p>}
           <div className="news-grid">
             {(category ? articles : articles.slice(1)).map((article) => (
               <NewsCard key={article.slug} article={article} />
@@ -59,11 +60,11 @@ export default function NewsPage() {
             <h2>Thông tin rõ ràng, lựa chọn có cơ sở.</h2>
             <p>
               Các bài kiến thức dẫn nguồn tham khảo; bài giới thiệu sản phẩm đối
-              chiếu với danh mục PaxMoly. Nội dung không đưa ra chẩn đoán hoặc
+              chiếu với danh mục AMPM. Nội dung không đưa ra chẩn đoán hoặc
               thay thế tư vấn của bác sĩ da liễu.
             </p>
             <Link className="news-read-link" to={PATHS.SHOP}>
-              Khám phá sản phẩm PaxMoly →
+              Khám phá sản phẩm AMPM →
             </Link>
           </aside>
         </div>

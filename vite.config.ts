@@ -22,6 +22,8 @@ export default defineConfig({
   }],
   // Let phones use the local public API through the storefront's LAN address.
   server: {
+    port: 5177,
+    strictPort: true,
     proxy: {
       "/cms-api/api/public/": {
         target: "http://localhost:4300",

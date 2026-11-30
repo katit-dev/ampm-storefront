@@ -1,14 +1,14 @@
 import { NEWS_ARTICLES, getNewsCategory } from "@/data/news";
 
-export const SITE_ORIGIN = "https://paxmoly.vn";
-export const DEFAULT_TITLE = "PaxMoly Vietnam | Serum & Mask Pack Hàn Quốc";
+export const SITE_ORIGIN = (import.meta.env.VITE_SITE_ORIGIN || "").trim().replace(/\/$/, "");
+export const DEFAULT_TITLE = "AMPM Skincare | Chăm sóc da sáng và tối";
 export const DEFAULT_DESCRIPTION =
-  "PaxMoly Vietnam - Serum và mặt nạ Hàn Quốc với hoạt chất rõ ràng, dễ chọn theo nhu cầu da.";
+  "AMPM Skincare - Khám phá serum, kem dưỡng, mặt nạ và các nhóm sản phẩm Ceramide, B5 + GHK-Cu, Arbutin + VC.";
 export const newsSeoSelectors =
   'title, meta[name="description"], meta[name="robots"], link[rel="canonical"], meta[property^="og:"], meta[name^="twitter:"], script#news-structured-data';
 
 export function getNewsSeo(path: string) {
-  const location = new URL(path, SITE_ORIGIN);
+  const location = new URL(path, SITE_ORIGIN || "http://localhost");
   const slug = location.pathname
     .replace(/^\/tin-tuc\/?/, "")
     .replace(/\/$/, "");
@@ -16,14 +16,14 @@ export function getNewsSeo(path: string) {
   const category = getNewsCategory(location.searchParams.get("category") ?? "");
   const url = `${SITE_ORIGIN}/tin-tuc${article ? `/${article.slug}` : ""}`;
   const title = article
-    ? `${article.title} | PaxMoly Vietnam`
+    ? `${article.title} | AMPM Skincare`
     : slug
-      ? "Không tìm thấy bài viết | PaxMoly Vietnam"
-      : `${category?.label ?? "Tin tức & kiến thức chăm sóc da"} | PaxMoly Vietnam`;
+      ? "Không tìm thấy bài viết | AMPM Skincare"
+      : `${category?.label ?? "Tin tức & kiến thức chăm sóc da"} | AMPM Skincare`;
   const description =
     article?.description ??
-    "Tìm hiểu dòng CICA PaxMoly, serum, mặt nạ và cách xây dựng chu trình chăm sóc da. Bài viết có nguồn tham khảo và thông tin sản phẩm liên quan.";
-  const image = new URL(article?.image ?? NEWS_ARTICLES[0].image, SITE_ORIGIN)
+    "Khám phá danh mục và các nhóm sản phẩm AMPM Skincare.";
+  const image = new URL(article?.image ?? NEWS_ARTICLES[0]?.image ?? "/ampm-brand.jpg", SITE_ORIGIN || "http://localhost")
     .href;
   const schema: Record<string, unknown>[] =
     slug && !article
@@ -43,12 +43,12 @@ export function getNewsSeo(path: string) {
                 articleSection: getNewsCategory(article.category)?.label,
                 author: {
                   "@type": "Organization",
-                  name: "PaxMoly Vietnam",
+                  name: "AMPM Skincare",
                   url: SITE_ORIGIN,
                 },
                 publisher: {
                   "@type": "Organization",
-                  name: "PaxMoly Vietnam",
+                  name: "AMPM Skincare",
                   url: SITE_ORIGIN,
                 },
               }
@@ -105,7 +105,7 @@ export function getNewsSeo(path: string) {
     image,
     article: !!article,
     robots:
-      (slug && !article) || category
+      !SITE_ORIGIN || import.meta.env.DEV || (slug && !article) || category
         ? "noindex, follow"
         : "index, follow, max-image-preview:large",
     schema,
@@ -126,7 +126,7 @@ export function renderNewsSeoHead(seo: ReturnType<typeof getNewsSeo>) {
     `<title>${escape(seo.title)}</title>`,
     `<meta name="description" content="${escape(seo.description)}">`,
     `<meta name="robots" content="${escape(seo.robots)}">`,
-    `<link rel="canonical" href="${escape(seo.url)}">`,
+    ...(SITE_ORIGIN ? [`<link rel="canonical" href="${escape(seo.url)}">`] : []),
     ...Object.entries({
       "og:title": seo.title,
       "og:description": seo.description,
@@ -134,7 +134,7 @@ export function renderNewsSeoHead(seo: ReturnType<typeof getNewsSeo>) {
       "og:image": seo.image,
       "og:type": seo.article ? "article" : "website",
       "og:locale": "vi_VN",
-      "og:site_name": "PaxMoly Vietnam",
+      "og:site_name": "AMPM Skincare",
     }).map(
       ([property, content]) =>
         `<meta property="${property}" content="${escape(content)}">`,

@@ -42,7 +42,7 @@ export default function ContentPreviewPopup() {
         aria-labelledby={titleId}
       >
         <header className="product-preview__header">
-          <span>PAX MOLY</span>
+          <span>AMPM</span>
         </header>
         <div className="product-preview__body">
           <img

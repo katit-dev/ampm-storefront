@@ -52,7 +52,7 @@ export default function ProductCard({
         {discountPercent ? (
           <span className="product-card__sale">Giảm {discountPercent}%</span>
         ) : null}
-        <span className="product-card__watermark" aria-hidden="true">PAXMOLY</span>
+
         <img
           src={product.image}
           alt={product.name}
@@ -81,7 +81,8 @@ export default function ProductCard({
         <button type="button" className="product-preview-button" aria-label={`Giữ để xem ${product.name}`} {...preview.detailsHold} onClick={event => event.preventDefault()}><FiZoomIn aria-hidden="true" /> Giữ để xem</button>
         <div className="product-card__bottom">
           <div className="product-card__price">
-            <strong>{price.format(product.price)}</strong>
+            {product.isDemo && <small className="flash-demo-note">Demo · Giá minh họa</small>}
+            <strong>{product.priceAvailable === false ? "Giá đang cập nhật" : price.format(product.price)}</strong>
             {discountPercent && product.compareAtPrice ? (
               <del
                 aria-label={`Giá gốc ${price.format(product.compareAtPrice)}`}
@@ -93,8 +94,9 @@ export default function ProductCard({
           <button
             type="button"
             className="icon-button icon-button--add"
+            disabled={product.priceAvailable === false}
             onClick={() => addToCart(product.id)}
-            aria-label={`Thêm ${product.name} vào giỏ`}
+            aria-label={product.priceAvailable === false ? `Giá ${product.name} đang cập nhật` : `Thêm ${product.name} vào giỏ`}
           >
             <FiPlus />
           </button>

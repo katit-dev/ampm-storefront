@@ -53,7 +53,7 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const detailedItems = items.flatMap((item) => {
     const product = (catalog.data || []).find((candidate) => candidate.id === item.productId);
-    return product ? [{ ...item, product }] : [];
+    return product && product.priceAvailable !== false ? [{ ...item, product }] : [];
   });
   const subtotal = detailedItems.reduce(
     (total, item) => total + item.product.price * item.quantity,
@@ -114,7 +114,7 @@ export default function CheckoutPage() {
           <Link className="checkout-back" to={PATHS.SHOP}><FiArrowLeft /> Tiếp tục mua sắm</Link>
           <div className="checkout-intro__heading">
             <div>
-              <p className="eyebrow">PaxMoly / Checkout</p>
+              <p className="eyebrow">AMPM / Checkout</p>
               <h1>Thanh toán<span>.</span></h1>
               <p>Hoàn tất thông tin nhận hàng và xem lại lựa chọn của bạn.</p>
             </div>

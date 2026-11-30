@@ -25,7 +25,7 @@ export default function CartDrawer() {
   const remove = useSetAtom(removeFromCartAtom);
   const detailedItems = items.flatMap((item) => {
     const product = (catalog.data || []).find((candidate) => candidate.id === item.productId);
-    return product ? [{ ...item, product }] : [];
+    return product && product.priceAvailable !== false ? [{ ...item, product }] : [];
   });
   const subtotal = detailedItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
 
@@ -54,8 +54,9 @@ export default function CartDrawer() {
           >
             <header className="cart-drawer__header" data-template-fixed="cart-header">
               <div>
-                <p className="eyebrow">PaxMoly cart</p>
+                <p className="eyebrow">AMPM cart</p>
                 <h2 id="cart-title">Giỏ hàng của bạn</h2>
+                {catalog.data?.some(product => product.isDemo) && <p className="flash-demo-note">Demo · Giá minh họa</p>}
               </div>
               <button className="icon-button" type="button" onClick={() => setOpen(false)} aria-label="Đóng giỏ hàng">
                 <FiX />
@@ -95,7 +96,7 @@ export default function CartDrawer() {
                 <span><FiShoppingBag /></span>
                 <h3>Giỏ hàng đang trống</h3>
                 <p>Chọn một sản phẩm phù hợp để bắt đầu chu trình chăm sóc da của bạn.</p>
-                <button type="button" className="button button--primary" onClick={() => setOpen(false)}>Khám phá sản phẩm</button>
+                <Link to={PATHS.SHOP} className="button button--primary" onClick={() => setOpen(false)}>Khám phá sản phẩm</Link>
               </div>
             )}
           </motion.aside>
