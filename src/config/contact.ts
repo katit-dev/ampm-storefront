@@ -1,7 +1,7 @@
+const phone = (import.meta.env.VITE_CONTACT_PHONE || '').trim();
+const email = (import.meta.env.VITE_CONTACT_EMAIL || '').trim();
 export const CONTACT = {
-  address: "2/25 Chấn Hưng, Phường Tân Hòa, TP.HCM",
-  phone: "0916 163 516",
-  phoneHref: "tel:0916163516",
-  email: "sales@dermacoon.vn",
-  emailHref: "mailto:sales@dermacoon.vn",
-} as const;
+  address: (import.meta.env.VITE_CONTACT_ADDRESS || '').trim(),
+  phone, phoneHref: phone ? 'tel:' + phone.replace(/[^+0-9]/g, '') : '',
+  email, emailHref: email ? 'mailto:' + email : '',
+};

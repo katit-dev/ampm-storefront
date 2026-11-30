@@ -76,12 +76,13 @@ export default function FlashSalePopup({ sales, open, onShown, onClose, onViewOf
           <button className="flash-sale-popup__close" type="button" aria-label="Đóng thông báo Flash Sale" onClick={onClose} autoFocus>
             <FiX aria-hidden="true" />
           </button>
-          <span className="flash-sale-popup__brand">PAX MOLY</span>
+          <span className="flash-sale-popup__brand">AMPM</span>
           <div className="flash-sale-popup__label"><FiZap aria-hidden="true" /><span>Flash Sale</span></div>
           <span className="flash-sale-popup__status">Đang diễn ra</span>
         </div>
 
         <div ref={contentRef} className="flash-sale-popup__body" role="region" aria-label="Chi tiết Flash Sale" tabIndex={0}>
+          {sales.some(sale => sale.isDemo) && <p className="flash-demo-note">Demo · Giá minh họa</p>}
           <h2 id={titleId}>{title}</h2>
           {description && <p id={descriptionId} className="flash-sale-popup__description">{description}</p>}
           {singleSale ? (

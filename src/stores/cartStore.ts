@@ -2,7 +2,7 @@ import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 import type { CartItem } from "@/types/Product";
 
-export const cartItemsAtom = atomWithStorage<CartItem[]>("paxmoly_cart", []);
+export const cartItemsAtom = atomWithStorage<CartItem[]>("ampm_cart", []);
 export const cartDrawerOpenAtom = atom(false);
 
 export const cartCountAtom = atom((get) =>

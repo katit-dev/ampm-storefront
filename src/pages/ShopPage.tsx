@@ -1,3 +1,5 @@
+import LocalFlashSaleControls from "@/components/LocalFlashSaleControls";
+import { getFlashSaleCampaign } from "@/utils/flash-sale";
 import { useEffect, useRef, useState } from "react";
 import { FiSearch, FiSliders, FiX } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
@@ -20,6 +22,8 @@ export default function ShopPage() {
   const SKIN_TYPES = [...new Set(catalog.flatMap(product => product.skinTypes || []))].map(value => ({ value, label: value }));
   const BODY_AREAS: { value: ProductBodyArea; label: string }[] = [];
   const concerns = [...new Set(catalog.map(product => product.concern).filter(Boolean))];
+  const hasPrices = catalog.some(product => product.priceAvailable !== false);
+  const hasFlashSale = catalog.some(product => product.isFlashSale);
   const MAX_PRICE = Math.ceil(Math.max(0, ...catalog.map(product => product.price)) / 50000) * 50000;
   const categories = [{ value: "all", label: "Tất cả" }, ...(content?.productTypes || []).map(type => ({ value: type.code, label: type.name }))];
   const collections = (content?.productLines || []).map(line => ({ id: line.slug || line.code, name: line.name }));
@@ -45,14 +49,18 @@ export default function ShopPage() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [discountOnly, setDiscountOnly] = useState(false);
   const [draftDiscountOnly, setDraftDiscountOnly] = useState(false);
-  const flashSaleOnly = params.get("flashSale") === "1";
+  const flashSaleFilter = params.get("flashSale") || "";
+  const flashSaleOnly = Boolean(flashSaleFilter);
+  const campaignId = flashSaleFilter !== "1" ? flashSaleFilter : "";
+  const campaign = content ? getFlashSaleCampaign(content, campaignId) : undefined;
+  const [draftFlashSaleFilter, setDraftFlashSaleFilter] = useState(flashSaleFilter);
   const [draftFlashSaleOnly, setDraftFlashSaleOnly] = useState(flashSaleOnly);
   const [sort, setSort] = useState<SortOrder>("featured");
   const [draftSort, setDraftSort] = useState<SortOrder>("featured");
   const searchRef = useRef<HTMLInputElement>(null);
   const filterPopoverRef = useRef<HTMLDivElement>(null);
   const filterTriggerRef = useRef<HTMLButtonElement>(null);
-  const query = useProducts({ collection: collection?.id, category, skinType, bodyArea, search, concern, minPrice: minPrice || undefined, maxPrice: maxPrice < MAX_PRICE ? maxPrice : undefined, discountOnly, flashSaleOnly, sort });
+  const query = useProducts({ collection: collection?.id, category, skinType, bodyArea, search, concern, minPrice: minPrice || undefined, maxPrice: maxPrice < MAX_PRICE ? maxPrice : undefined, discountOnly, flashSaleOnly: flashSaleFilter === "1", flashSaleId: campaignId || undefined, sort });
 
   useEffect(() => {
     if (params.get("focus") === "search") searchRef.current?.focus();
@@ -77,7 +85,7 @@ export default function ShopPage() {
     };
   }, [filterOpen]);
 
-  const changeCategory = (next: CategoryFilter, nextConcern = concern, nextSkin: ProductSkinType | "" = skinType ?? "", nextArea: ProductBodyArea | "" = bodyArea ?? "", nextCollection = collection?.id ?? "", nextFlashSaleOnly = flashSaleOnly) => {
+  const changeCategory = (next: CategoryFilter, nextConcern = concern, nextSkin: ProductSkinType | "" = skinType ?? "", nextArea: ProductBodyArea | "" = bodyArea ?? "", nextCollection = collection?.id ?? "", nextFlashSaleOnly = flashSaleOnly, nextFlashSaleFilter = flashSaleFilter) => {
     const newParams = new URLSearchParams(params);
     newParams.delete("focus");
     if (next === "all") newParams.delete("category"); else newParams.set("category", next);
@@ -85,7 +93,7 @@ export default function ShopPage() {
     if (nextSkin) newParams.set("skin", nextSkin); else newParams.delete("skin");
     if (nextArea) newParams.set("area", nextArea); else newParams.delete("area");
     if (nextCollection) newParams.set("collection", nextCollection); else newParams.delete("collection");
-    if (nextFlashSaleOnly) newParams.set("flashSale", "1"); else newParams.delete("flashSale");
+    if (nextFlashSaleOnly) newParams.set("flashSale", nextFlashSaleFilter || "1"); else newParams.delete("flashSale");
     setParams(newParams, { replace: true });
   };
 
@@ -100,6 +108,7 @@ export default function ShopPage() {
     setDiscountOnly(false);
     setDraftDiscountOnly(false);
     setDraftFlashSaleOnly(false);
+    setDraftFlashSaleFilter("");
     setSort("featured");
     setDraftSort("featured");
     setDraftCategory("all");
@@ -121,11 +130,12 @@ export default function ShopPage() {
     setDraftMaxPrice(maxPrice);
     setDraftDiscountOnly(discountOnly);
     setDraftFlashSaleOnly(flashSaleOnly);
+    setDraftFlashSaleFilter(flashSaleFilter);
     setDraftSort(sort);
     setFilterOpen(true);
   };
   const applyFilters = () => {
-    changeCategory(draftCategory, draftConcern, draftSkinType, draftBodyArea, draftCollection, draftFlashSaleOnly);
+    changeCategory(draftCategory, draftConcern, draftSkinType, draftBodyArea, draftCollection, draftFlashSaleOnly, draftFlashSaleFilter);
     setMinPrice(draftMinPrice);
     setMaxPrice(draftMaxPrice >= MAX_PRICE ? null : draftMaxPrice);
     setDiscountOnly(draftDiscountOnly);
@@ -137,6 +147,7 @@ export default function ShopPage() {
     <div className="shop-page">
       {hero && <section className="shop-hero"><div className="container-wide shop-hero__inner"><div><p className="eyebrow eyebrow--line">{hero.subtitle}</p><h1>{hero.titleLine1}<br /><em>{hero.titleLine2}</em></h1></div><p>{hero.description}</p></div></section>}
 
+      {import.meta.env.DEV && <LocalFlashSaleControls />}
       <section className="section shop-content">
         <div className="container-wide">
           <div className="shop-toolbar" data-template-fixed="shop-toolbar">
@@ -148,6 +159,16 @@ export default function ShopPage() {
                 {filterOpen ? (
                   <div className="shop-filter-popover" id="shop-filter-popover" role="group" aria-label="Bộ lọc sản phẩm">
                     <div className="shop-filter-popover__top"><h2>Lọc sản phẩm</h2><button type="button" aria-label="Đóng bộ lọc" onClick={() => setFilterOpen(false)}><FiX /></button></div>
+
+                    {(content?.flashSales?.length || flashSaleOnly) ? <label className="shop-filter-field">Chiến dịch Flash Sale
+                      <select value={draftFlashSaleOnly ? draftFlashSaleFilter || "1" : ""} onChange={event => {
+                        setDraftFlashSaleFilter(event.target.value); setDraftFlashSaleOnly(Boolean(event.target.value));
+                      }}>
+                        <option value="">Tất cả sản phẩm</option><option value="1">Tất cả Flash Sale đang diễn ra</option>
+                        {campaignId && !campaign && <option value={campaignId}>Chiến dịch không còn hiệu lực</option>}
+                        {(content?.flashSales || []).filter(sale => getFlashSaleCampaign(content!, sale.id)).map(sale => <option key={sale.id} value={sale.id}>{sale.title || "Flash Sale"}</option>)}
+                      </select>
+                    </label> : null}
                     <label className="shop-filter-field">Bộ sưu tập
                       <select value={draftCollection} onChange={(event) => setDraftCollection(event.target.value)}><option value="">Tất cả bộ sưu tập</option>{collections.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
                     </label>
@@ -168,23 +189,23 @@ export default function ShopPage() {
                     <label className="shop-filter-field">Nhu cầu da
                       <select value={draftConcern} onChange={(event) => setDraftConcern(event.target.value)}><option value="">Tất cả nhu cầu</option>{concerns.map((item) => <option key={item} value={item}>{item}</option>)}</select>
                     </label>
-                    <div className="shop-filter-price" role="group" aria-label="Khoảng giá">
+                    {hasPrices && <div className="shop-filter-price" role="group" aria-label="Khoảng giá">
                       <strong>Khoảng giá</strong>
                       <label>Giá từ <span>{formatPrice(draftMinPrice)}</span><input type="range" aria-label="Giá tối thiểu" min="0" max={MAX_PRICE} step="1000" value={draftMinPrice} onChange={(event) => setDraftMinPrice(Math.min(Number(event.target.value), draftMaxPrice))} /></label>
                       <label>Đến <span>{formatPrice(draftMaxPrice)}</span><input type="range" aria-label="Giá tối đa" min="0" max={MAX_PRICE} step="1000" value={draftMaxPrice} onChange={(event) => setDraftMaxPrice(Math.max(Number(event.target.value), draftMinPrice))} /></label>
-                    </div>
+                    </div>}
                     <label className="shop-filter-field">Sắp xếp
-                      <select value={draftSort} onChange={(event) => setDraftSort(event.target.value as SortOrder)}><option value="featured">Nổi bật</option><option value="bestSeller">Bán chạy</option><option value="newest">Mới nhất</option><option value="priceAsc">Giá thấp đến cao</option><option value="priceDesc">Giá cao đến thấp</option></select>
+                      <select value={draftSort} onChange={(event) => setDraftSort(event.target.value as SortOrder)}><option value="featured">Nổi bật</option><option value="bestSeller">Bán chạy</option><option value="newest">Mới nhất</option>{hasPrices && <><option value="priceAsc">Giá thấp đến cao</option><option value="priceDesc">Giá cao đến thấp</option></>}</select>
                     </label>
-                    <label className="shop-filter-discount"><input type="checkbox" checked={draftDiscountOnly} onChange={(event) => setDraftDiscountOnly(event.target.checked)} /> Đang giảm giá</label>
-                    <label className="shop-filter-discount"><input type="checkbox" checked={draftFlashSaleOnly} onChange={(event) => setDraftFlashSaleOnly(event.target.checked)} /> Đang Flash Sale</label>
+                    {hasPrices && <label className="shop-filter-discount"><input type="checkbox" checked={draftDiscountOnly} onChange={(event) => setDraftDiscountOnly(event.target.checked)} /> Đang giảm giá</label>}
+                    {(hasFlashSale || flashSaleOnly) && <label className="shop-filter-discount"><input type="checkbox" checked={draftFlashSaleOnly} onChange={(event) => setDraftFlashSaleOnly(event.target.checked)} /> Đang Flash Sale</label>}
                     <div className="shop-filter-actions"><button type="button" onClick={clearFilters}>Xóa bộ lọc</button><button type="button" onClick={applyFilters}>Áp dụng</button></div>
                   </div>
                 ) : null}
               </div>
-              <div className="shop-sort-buttons" role="group" aria-label="Lọc nhanh">
+              {(hasFlashSale || flashSaleOnly) && <div className="shop-sort-buttons" role="group" aria-label="Lọc nhanh">
                 <button type="button" className="shop-sort-button" aria-pressed={flashSaleOnly} onClick={() => { changeCategory(category, concern, skinType ?? "", bodyArea ?? "", collection?.id ?? "", !flashSaleOnly); setDraftFlashSaleOnly(!flashSaleOnly); }}>Flash Sale</button>
-              </div>
+              </div>}
             </div>
             <div className="shop-search">
               <FiSearch aria-hidden="true" />
@@ -194,6 +215,7 @@ export default function ShopPage() {
             </div>
           </div>
 
+          {flashSaleOnly && <p className="shop-campaign-label" role="status">{campaignId ? campaign ? "Chiến dịch: " + (campaign.title || "Flash Sale") : "Chiến dịch không tồn tại hoặc đã kết thúc." : "Đang xem tất cả sản phẩm Flash Sale"} <button type="button" className="button-link" onClick={() => changeCategory(category, concern, skinType ?? "", bodyArea ?? "", collection?.id ?? "", false)}>Bỏ lọc chiến dịch</button></p>}
           {(collection || category !== "all" || skinType || bodyArea || concern) && <p className="shop-selection-label">Đang xem: {[collection?.name, category !== "all" ? categories.find((item) => item.value === category)?.label : null, SKIN_TYPES.find((item) => item.value === skinType)?.label, BODY_AREAS.find((item) => item.value === bodyArea)?.label, concern].filter(Boolean).join(" · ")}</p>}
           <div className="shop-result-meta" data-template-fixed="shop-result-meta">
             <p aria-live="polite"><FiSliders /> {query.isLoading ? "Đang lọc sản phẩm…" : `${query.data?.length ?? 0} sản phẩm`}</p>
@@ -202,11 +224,11 @@ export default function ShopPage() {
           {query.isLoading ? (
             <div className="product-grid" aria-label="Đang tải sản phẩm">{Array.from({ length: 8 }, (_, index) => <div className="product-skeleton" key={index} />)}</div>
           ) : query.isError || cms.isError ? (
-            <div className="empty-state" role="alert"><h2>Không thể tải sản phẩm từ CMS</h2><button className="button button--outline" type="button" onClick={() => { void query.refetch(); void cms.refetch(); }}>Thử lại</button></div>
+            <div className="empty-state" role="alert"><h2>Không thể tải sản phẩm từ CMS</h2><button className="button button--outline" type="button" onClick={() => { void cms.refetch(); }}>Thử lại</button></div>
           ) : query.data?.length ? (
             <div className="product-grid product-grid--shop">{query.data.map((product) => <ProductCard key={product.id} product={product} />)}</div>
           ) : (
-            <div className="empty-state"><span><FiSearch /></span><h2>{catalog.length ? "Chưa tìm thấy sản phẩm phù hợp" : "Chưa có sản phẩm được xuất bản"}</h2><p>{catalog.length ? "Thử lựa chọn lọc khác hoặc xem lại tất cả sản phẩm PaxMoly." : "Sản phẩm sẽ xuất hiện khi được thêm và xuất bản trong DB của website."}</p><button className="button button--outline" type="button" onClick={clearFilters}>Xem tất cả</button></div>
+            <div className="empty-state"><span><FiSearch /></span><h2>{catalog.length ? "Chưa tìm thấy sản phẩm phù hợp" : "Chưa có sản phẩm được xuất bản"}</h2><p>{catalog.length ? "Thử lựa chọn lọc khác hoặc xem lại tất cả sản phẩm AMPM." : "Danh mục sản phẩm đang được cập nhật."}</p><button className="button button--outline" type="button" onClick={clearFilters}>Xem tất cả</button></div>
           )}
         </div>
       </section>

@@ -1,13 +1,11 @@
 import { FiArrowRight } from "react-icons/fi";
 import { Link } from "react-router-dom";
 import { PATHS } from "@/config/paths";
-import PicareProductStamp from "@/components/PicareProductStamp";
 import { useContentPreview } from "@/hooks/useContentPreview";
 import {
   formatNewsDate,
   getArticleReadMinutes,
   getNewsCategory,
-  hasNewsPicareStamp,
   type NewsArticle,
 } from "@/data/news";
 
@@ -33,13 +31,11 @@ export default function NewsCard({
         className={[
           "news-card__image",
           `news-card__image--${article.imageStyle}`,
-          hasNewsPicareStamp(article) ? "news-image--stamped" : "",
         ].join(" ")}
         to={href}
         {...preview.imageHold}
         aria-label={`Đọc bài: ${article.title}`}
       >
-        {hasNewsPicareStamp(article) && <PicareProductStamp />}
         <img
           src={article.image}
           draggable={false}

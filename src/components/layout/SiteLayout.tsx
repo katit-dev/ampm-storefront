@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { FiHeart, FiMenu, FiPhone, FiSearch, FiShoppingBag, FiUser, FiX } from "react-icons/fi";
+import { FiMenu, FiPhone, FiSearch, FiShoppingBag, FiX } from "react-icons/fi";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import BrandLogo from "@/components/BrandLogo";
+import PicareSignature from "@/components/PicareSignature";
 import CartDrawer from "@/components/CartDrawer";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteNavigation from "@/components/layout/SiteNavigation";
@@ -65,11 +66,28 @@ export default function SiteLayout() {
   return (
     <div id="site-shell-root" className="site-shell">
       <a className="skip-link" href="#main-content">Đi tới nội dung chính</a>
-      {announcement && <div className="announcement"><span className="announcement__primary">{announcement.message}</span><span className="picare-signature"><span>{announcement.partnerLabel}</span>{announcement.partnerLogoUrl && <CmsLink to={announcement.partnerLinkUrl || "#"} className={`picare-signature__mark${announcement.partnerLogoUrl.split("?")[0].endsWith("/7db24069-c674-4d32-afc2-3c3d80bc9d35.png") ? " picare-signature__mark--padded" : ""}`}><img src={announcement.partnerLogoUrl} alt={announcement.partnerLogoAlt || ""} /></CmsLink>}</span></div>}
+      {announcement && (
+        <div className={cms.isLocal ? "announcement announcement--ampm" : "announcement"}>
+          <span className="announcement__primary">{announcement.message}</span>
+          {cms.isLocal ? <PicareSignature /> : (
+            <span className="picare-signature">
+              <span>{announcement.partnerLabel}</span>
+              {announcement.partnerLogoUrl && (
+                <CmsLink
+                  to={announcement.partnerLinkUrl || "#"}
+                  className={`picare-signature__mark${announcement.partnerLogoUrl.split("?")[0].endsWith("/7db24069-c674-4d32-afc2-3c3d80bc9d35.png") ? " picare-signature__mark--padded" : ""}`}
+                >
+                  <img src={announcement.partnerLogoUrl} alt={announcement.partnerLogoAlt || ""} />
+                </CmsLink>
+              )}
+            </span>
+          )}
+        </div>
+      )}
       {header && <header className="site-header" data-template-fixed="site-header">
         <div className="site-header__inner container-wide">
           <button className="header-action header-action--menu" type="button" onClick={() => setMenuOpen(true)} aria-label="Mở menu" aria-expanded={menuOpen} aria-controls="mobile-navigation-dialog"><FiMenu /></button>
-          <CmsLink to={header?.logoLinkUrl || PATHS.HOME} className="header-logo" aria-label="PaxMoly - Trang chủ">{header?.logoUrl && <BrandLogo src={header.logoUrl} alt={header.logoAlt || ""} />}</CmsLink>
+          <CmsLink to={header?.logoLinkUrl || PATHS.HOME} className="header-logo" aria-label="AMPM Skincare - Trang chủ"><BrandLogo src={header?.logoUrl || undefined} alt={header?.logoAlt || "AMPM Skincare"} /></CmsLink>
           <SiteNavigation items={navigation} />
           <div className="header-actions">
             {(header?.showHotline && header.hotlineNumber) && <a className="header-hotline" href={`tel:${(header.hotlineNumber || "").replace(/[^+0-9]/g, "")}`}>
@@ -77,8 +95,6 @@ export default function SiteLayout() {
               <span>{header.hotlineLabel} <strong>{header.hotlineNumber}</strong></span>
             </a>}
             <NavLink className="header-action header-action--search" to={`${PATHS.SHOP}?focus=search`} aria-label="Tìm kiếm"><FiSearch /></NavLink>
-            <button className="header-action header-action--desktop" type="button" aria-label="Tài khoản"><FiUser /></button>
-            <button className="header-action header-action--desktop" type="button" aria-label="Sản phẩm yêu thích"><FiHeart /></button>
             {header?.showCart && <button className="header-action header-cart" type="button" onClick={() => setCartOpen(true)} aria-label={`Giỏ hàng, ${cartCount} sản phẩm`}>
               <FiShoppingBag />
               {cartCount ? <span>{cartCount}</span> : null}
@@ -89,7 +105,7 @@ export default function SiteLayout() {
 
       <dialog ref={menuRef} id="mobile-navigation-dialog" className={menuOpen ? "mobile-menu is-open" : "mobile-menu"} aria-label="Menu chính" onClose={() => setMenuOpen(false)}>
         <div className="mobile-menu__top">
-          {header?.logoUrl && <BrandLogo compact src={header.logoUrl} alt={header.logoAlt || ""} />}
+          <BrandLogo compact src={header?.logoUrl || undefined} alt={header?.logoAlt || "AMPM Skincare"} />
           <button className="icon-button icon-button--light" type="button" onClick={() => setMenuOpen(false)} autoFocus aria-label="Đóng menu"><FiX /></button>
         </div>
         <SiteNavigation mobile items={navigation} onNavigate={() => setMenuOpen(false)} />

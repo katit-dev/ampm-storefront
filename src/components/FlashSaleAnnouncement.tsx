@@ -15,7 +15,7 @@ type Props = {
 const EMPTY_ITEMS: readonly CmsItem[] = [];
 
 export default function FlashSaleAnnouncement({ items = EMPTY_ITEMS, enabled = true }: Props) {
-  const [session] = useState(() => createFlashSaleSession(import.meta.env.VITE_CMS_SITE_CODE || "paxmoly"));
+  const [session] = useState(() => createFlashSaleSession(import.meta.env.VITE_CMS_SITE_CODE || "ampm"));
   const [sales, setSales] = useState<CmsItem[]>([]);
   const navigate = useNavigate();
   const location = useLocation();
@@ -65,8 +65,9 @@ export default function FlashSaleAnnouncement({ items = EMPTY_ITEMS, enabled = t
     // The campaign can end between the most recent clock tick and this click.
     if (!isFlashSaleActive(sale)) return;
 
-    const sectionId = `flash-sale-${sale.id}`;
-    navigate({ pathname: PATHS.HOME, hash: `#${sectionId}` });
+    const sectionId = "flash-sale-" + sale.id;
+    navigate({ pathname: PATHS.HOME, hash: "#" + sectionId });
+    // Re-clicking from the homepage should scroll even if the hash is unchanged.
     if (location.pathname === PATHS.HOME) {
       window.requestAnimationFrame(() => {
         document.getElementById(sectionId)?.scrollIntoView({ behavior: "instant", block: "start" });

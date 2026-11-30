@@ -2,20 +2,20 @@
 @import "tailwindcss";
 
 :root {
-  --green: #7cbc22;
-  --green-dark: #557f18;
-  --green-deep: #25321f;
-  --green-mist: #eef4e7;
+  --green: #6550a7;
+  --green-dark: #514184;
+  --green-deep: #272139;
+  --green-mist: #f2effb;
   --brand-green-tint-20: #e5f2d3;
   --brand-green-tint-40: #cbe4a7;
-  --brown: #443227;
-  --brown-soft: #715f53;
-  --gold: #d9b16d;
-  --cream: #f7f5ef;
-  --paper: #fffefb;
-  --ink: #211d19;
-  --muted: #746f69;
-  --line: #dfddd3;
+  --brown: #272139;
+  --brown-soft: #625a70;
+  --gold: #ce3453;
+  --cream: #faf9fd;
+  --paper: #ffffff;
+  --ink: #282332;
+  --muted: #696172;
+  --line: #e9e5ef;
   --white: #ffffff;
   --shadow-soft: 0 18px 60px rgba(48, 41, 33, 0.08);
   --container: 1380px;
