@@ -10,6 +10,7 @@ export interface ProductFilters {
 }
 const lines = (value?: string) => value ? value.split(/\r?\n/).map(line => line.trim().replace(/^(?:[-–—•·●▪*]\s*|\.\s+)+/u, "").trim()).filter(Boolean) : [];
 const introduction = (value?: string) => value?.split(/(?:^|\s)\d+[.)]\s*(?:Thành phần|Công dụng|Hướng dẫn sử dụng|Hướng dẫn bảo quản|Bảo quản|Quy cách)\s*:/iu, 1)[0].trim() || "";
+const joinedDetails = (...values: (string | null | undefined)[]) => values.map(value => value?.trim()).filter(Boolean).join(", ");
 export function catalogProducts(content: Pick<CmsContent, "products" | "productTypes" | "flashSales">, now = Date.now()): Product[] {
   return productsWithFlashPrices(content, now).flatMap((row: CatalogProduct) => {
     const variant = row.variants[0];
@@ -33,8 +34,9 @@ export function catalogProducts(content: Pick<CmsContent, "products" | "productT
       image: row.imageUrl, cardImageTreatment: row.imageTreatment, badge: row.displayLabel || undefined, tone: getAmpmTone(row.name),
       ingredients: lines(row.keyIngredients), fullIngredients: row.ingredients || "",
       benefits: lines(row.benefits), usageInstructions: row.usageInstructions || "",
-      packaging: variant.packaging, precautions: row.precautions, storageInstructions: row.storageInstructions,
-      manufacturer: row.manufacturer, distributor: row.distributor,
+      packaging: row.packagingDescription?.trim() || variant.packaging, precautions: row.precautions, storageInstructions: row.storageInstructions,
+      manufacturer: joinedDetails(row.manufacturerName, row.countryOfOrigin) || row.manufacturer,
+      distributor: joinedDetails(row.importerDistributorName, row.importerDistributorAddress) || row.distributor,
       isFlashSale: flashActive, isFeatured: row.isFeatured, isBestSeller: row.isBestSeller, publishedAt: row.publishedAt, productLineId: row.productLineId,
     }];
   });

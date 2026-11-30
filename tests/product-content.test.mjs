@@ -84,6 +84,27 @@ const response = value => new Response(JSON.stringify({ success: true, data: { c
   headers: { "Content-Type": "application/json" },
 });
 
+test("published CMS product details use the server field names instead of local catalog aliases", async t => {
+  const published = content("Published AMPM");
+  Object.assign(published.products[0], {
+    packagingDescription: "30 ml/chai, hộp 1 chai",
+    manufacturerName: "CMS Manufacturer",
+    countryOfOrigin: "Đài Loan",
+    importerDistributorName: "CMS Distributor",
+    importerDistributorAddress: "Địa chỉ trong CMS",
+    manufacturer: "Old local manufacturer",
+    distributor: "Old local distributor",
+  });
+  t.mock.method(globalThis, "fetch", async () => response(published));
+  const h = await setup(t);
+  h.render(() => h.hooks.useProduct("serum-one"));
+  await h.fetch();
+  const product = h.render(() => h.hooks.useProduct("serum-one")).data;
+  assert.equal(product.packaging, "30 ml/chai, hộp 1 chai");
+  assert.equal(product.manufacturer, "CMS Manufacturer, Đài Loan");
+  assert.equal(product.distributor, "CMS Distributor, Địa chỉ trong CMS");
+});
+
 test("local catalog is shared by listing/detail and keeps unknown prices unavailable", async t => {
   const fetch = t.mock.method(globalThis, "fetch", async () => { throw new Error("must not fetch"); });
   const h = await setup(t, { api: false });

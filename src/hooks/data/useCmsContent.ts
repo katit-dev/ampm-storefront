@@ -25,6 +25,8 @@ export type CatalogProduct = {
   productLineId?: string; description?: string; concern?: string; suitableSkinTypes?: string; keyIngredients?: string;
   ingredients?: string; benefits?: string; usageInstructions?: string; displayLabel?: string;
   precautions?: string; storageInstructions?: string; manufacturer?: string; distributor?: string;
+  packagingDescription?: string | null; manufacturerName?: string | null; countryOfOrigin?: string | null;
+  importerDistributorName?: string | null; importerDistributorAddress?: string | null;
   isFeatured?: boolean; isBestSeller?: boolean; publishedAt?: string | null; imageTreatment?: "poster"; imageUrl: string; variants: CatalogVariant[];
 };
 export type FooterGroup = { id: string; title: string; links: { id: string; label: string; linkUrl: string; openInNewTab: boolean }[] };

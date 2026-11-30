@@ -140,6 +140,7 @@ export default function AiChatPanel({
 
       <div ref={bodyRef} className="ai-chat__body">
         <p className="ai-chat__eyebrow">Khám phá cùng AMPM</p>
+        {!chatConfigured && <p className="ai-chat__info" role="status">Khung chat đang được chuẩn bị. Bạn chưa thể gửi tin nhắn tại đây.</p>}
         <div className="ai-chat__message ai-chat__message--assistant">
           <p>
             {thread?.welcomeMessage || "Xin chào! Bạn đang tìm serum, mặt nạ hay muốn tìm hiểu cách sử dụng sản phẩm AMPM?"}

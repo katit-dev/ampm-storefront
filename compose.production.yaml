@@ -1,0 +1,17 @@
+# Reference for the VPS administrator to register AMPM in the deployment gate.
+# AMPM_IMAGE must be the approved immutable image@sha256 digest.
+services:
+  picare-ampm-client:
+    image: ${AMPM_IMAGE:?Set the approved AMPM image digest}
+    restart: unless-stopped
+    expose: ["80"]
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "5"
+    networks: [web_network]
+
+networks:
+  web_network:
+    external: true

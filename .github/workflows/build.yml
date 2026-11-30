@@ -55,6 +55,18 @@ jobs:
           push: true
           tags: ${{ steps.image.outputs.repository }}:${{ github.sha }}
 
+      - name: Smoke test production container
+        env:
+          IMAGE_REF: ${{ steps.image.outputs.repository }}@${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f picare-ampm-smoke >/dev/null 2>&1 || true' EXIT
+          docker run -d --name picare-ampm-smoke -p 127.0.0.1:18080:80 "$IMAGE_REF"
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:18080/health |
+            node -e 'let input=""; process.stdin.on("data",data=>input+=data); process.stdin.on("end",()=>{ const value=JSON.parse(input); if(value.status!=="ok" || value.app!=="ampm-storefront") process.exit(1); });'
+          docker exec picare-ampm-smoke wget -q -O /dev/null http://127.0.0.1/health
+          curl --fail --silent --show-error http://127.0.0.1:18080/cua-hang | grep -q '<div id="root"'
+
       - name: Show artifact for owner approval
         env:
           IMAGE_REPOSITORY: ${{ steps.image.outputs.repository }}

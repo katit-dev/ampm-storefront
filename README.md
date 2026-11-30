@@ -89,7 +89,7 @@ src/data/local-flash-sale.ts tạo bản dữ liệu riêng với 8 sản phẩm
 
 ## Chat và newsletter AMPM
 
-Chat chỉ hiện khi VITE_CMS_API_URL có giá trị và không ở CMS preview. Ví dụ development: VITE_CMS_API_URL=/cms-api, VITE_CMS_SITE_CODE=ampm; Vite proxy chuyển Public API về localhost:4300. Khởi động lại dev server sau khi đổi env.
+Trên production, chat hiện khi VITE_CMS_API_URL có giá trị và không ở CMS preview. Trong development, có thể mở khung chat ngay cả khi đang xem catalog local; khi chưa kết nối API, khung chat ghi rõ chưa thể gửi tin nhắn và khóa ô nhập. Ví dụ development kết nối CMS: VITE_CMS_API_URL=/cms-api, VITE_CMS_SITE_CODE=ampm; Vite proxy chuyển Public API về localhost:4300. Khởi động lại dev server sau khi đổi env.
 
 Chat GET/POST /api/public/v1/sites/ampm/chat/messages, dùng Bearer token tạo bằng crypto.getRandomValues. Phiên lưu ở localStorage với khóa cms-chat:ampm:session; chỉ token được lưu trong trình duyệt, lịch sử được tải từ CMS. Giữ phiên cần cùng trình duyệt và origin (khác cổng/IP là origin khác). Cuộc trò chuyện mới đổi token, không xóa hội thoại cũ trong CMS. API khách trả 100 tin gần nhất; CMS có nút tải lịch sử cũ hơn.
 
@@ -101,4 +101,4 @@ Triển khai backend: chạy npm run db:add-newsletter-consent trong Picare-CMS-
 
 Kiểm thử: node --test tests/chat-newsletter.test.mjs; kiểm thử toàn bộ bằng node --test tests/*.test.mjs. Các test kiểm tra phiên/retry/handoff, UUID khi HTTP LAN thiếu randomUUID, cô lập site và payload newsletter. Kiểm thử với CMS thật cần cấu hình API/database và xuất bản dữ liệu AMPM.
 
-Nếu chưa có schema chat, chạy npm run db:add-customer-chat ở CMS Server trước khi kiểm tra; sau đó khởi động lại CMS Server để dùng code mới. Không cần VITE_CHAT_API_URL riêng: chat dùng chung VITE_CMS_API_URL và VITE_CMS_SITE_CODE.
+Nếu chưa có schema chat, chạy file `scripts/20261109-add-customer-chat.sql` của CMS Server trên database CMS trước khi kiểm tra; sau đó khởi động lại CMS Server để dùng code mới. Không cần VITE_CHAT_API_URL riêng: chat dùng chung VITE_CMS_API_URL và VITE_CMS_SITE_CODE. AI riêng AMPM còn cần `OPENAI_API_KEY_AMPM` trên CMS Server.

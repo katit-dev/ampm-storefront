@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { FiMessageCircle, FiPhone, FiX } from "react-icons/fi";
 import { CONTACT } from "@/config/contact";
 import AiChatPanel from "@/components/AiChatPanel";
+import { previewEnabled } from "@/hooks/data/cmsPreview";
 
 export default function FloatingSupport() {
   const [open, setOpen] = useState(false);
@@ -24,7 +25,8 @@ export default function FloatingSupport() {
     setOpen(false);
   }
 
-  if (!chatConfigured && !CONTACT.phone) return null;
+  const chatVisible = chatConfigured || (import.meta.env.DEV && !previewEnabled);
+  if (!chatVisible && !CONTACT.phone) return null;
   return (
     <div
       className={open ? "floating-support is-open" : "floating-support"}
@@ -35,7 +37,7 @@ export default function FloatingSupport() {
         }
       }}
     >
-      {open && chatConfigured && <AiChatPanel id={id} onClose={closeChat} closeRef={closeRef} />}
+      {open && chatVisible && <AiChatPanel id={id} onClose={closeChat} closeRef={closeRef} />}
       {!open && CONTACT.phone && (
         <a
           className="floating-support__button floating-support__button--phone"
@@ -46,7 +48,7 @@ export default function FloatingSupport() {
           <span className="floating-support__tooltip">{CONTACT.phone}</span>
         </a>
       )}
-      {chatConfigured && <button
+      {chatVisible && <button
         ref={triggerRef}
         className="floating-support__button floating-support__button--chat"
         type="button"

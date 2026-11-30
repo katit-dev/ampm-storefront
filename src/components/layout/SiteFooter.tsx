@@ -8,6 +8,7 @@ import { useCmsContent } from "@/hooks/data/useCmsContent";
 
 export default function SiteFooter() {
   const { data } = useCmsContent("home");
+  const badge = data?.content.footer;
   const cmsGroups = data?.content.footerGroups?.filter(group => group.links.length > 0) ?? [];
   const groups = cmsGroups.length > 0 ? cmsGroups : ampmFooterGroups;
   return (
@@ -24,6 +25,17 @@ export default function SiteFooter() {
               {CONTACT.email && <a href={CONTACT.emailHref}>{CONTACT.email}</a>}
               {CONTACT.address && <p>{CONTACT.address}</p>}
             </address>
+          )}
+          {badge?.isActive && badge.imageUrl && (
+            <div className="site-footer__ministry-badge">
+              {badge.linkUrl ? (
+                <CmsLink to={badge.linkUrl} openInNewTab={badge.openInNewTab}>
+                  <img src={badge.imageUrl} alt={badge.imageAlt || ""} loading="lazy" />
+                </CmsLink>
+              ) : (
+                <img src={badge.imageUrl} alt={badge.imageAlt || ""} loading="lazy" />
+              )}
+            </div>
           )}
         </div>
         {groups.map(group => (
