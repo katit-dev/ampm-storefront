@@ -711,7 +711,7 @@ select:focus-visible {
   mix-blend-mode: normal;
 }
 
-/* Local AMPM announcement carries the Picare distributor signature. */
+/* Local and CMS content share the same AMPM announcement styling. */
 .announcement--ampm {
   flex-wrap: wrap;
   gap: 6px clamp(20px, 5vw, 72px);
@@ -735,6 +735,10 @@ select:focus-visible {
   max-width: none;
   max-height: none;
   transform: translate(-51.5%, -47.2%);
+}
+@media (min-width: 901px) {
+  .site-header .desktop-nav { display: flex; }
+  .site-header .header-action--menu { display: none; }
 }
 @media (max-width: 640px) {
   .announcement--ampm { gap: 4px 16px; }

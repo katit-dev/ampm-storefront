@@ -67,7 +67,7 @@ export default function SiteLayout() {
     <div id="site-shell-root" className="site-shell">
       <a className="skip-link" href="#main-content">Đi tới nội dung chính</a>
       {announcement && (
-        <div className={cms.isLocal ? "announcement announcement--ampm" : "announcement"}>
+        <div className="announcement announcement--ampm">
           <span className="announcement__primary">{announcement.message}</span>
           {cms.isLocal ? <PicareSignature /> : (
             <span className="picare-signature">
