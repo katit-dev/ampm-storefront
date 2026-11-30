@@ -5,17 +5,17 @@ import {
   FiCheck,
   FiMinus,
   FiPlus,
-  FiZoomIn,
 } from "react-icons/fi";
 import { Link, useParams } from "react-router-dom";
 import ProductCard from "@/components/ProductCard";
 import ProductFormulaTabs from "@/components/ProductFormulaTabs";
+import ProductGallery from "@/components/ProductGallery";
 import { useProductPreview } from "@/hooks/useProductPreview";
 import ExpandableText from "@/components/ExpandableText";
 import { PATHS } from "@/config/paths";
 import { useProducts } from "@/hooks/data/useProductHooks";
 import { useProduct } from "@/hooks/data/useProductHooks";
-import { addToCartAtom, updateCartQuantityAtom } from "@/stores/cartStore";
+import { addToCartAtom } from "@/stores/cartStore";
 import { getDiscountPercent } from "@/utils/pricing";
 
 const price = new Intl.NumberFormat("vi-VN", {
@@ -29,9 +29,10 @@ export default function ProductDetailPage() {
   const { slug } = useParams();
   const query = useProduct(slug);
   const preview = useProductPreview(query.data ?? undefined);
-  const [quantity, setQuantity] = useState(1);
+  const [quantitySelection, setQuantitySelection] = useState({ slug, quantity: 1 });
+  const quantity = quantitySelection.slug === slug ? quantitySelection.quantity : 1;
+  const setQuantity = (update: (value: number) => number) => setQuantitySelection({ slug, quantity: update(quantity) });
   const addToCart = useSetAtom(addToCartAtom);
-  const updateQuantity = useSetAtom(updateCartQuantityAtom);
 
   if (query.isLoading)
     return <div className="detail-loading" aria-label="Đang tải sản phẩm" />;
@@ -57,8 +58,7 @@ export default function ProductDetailPage() {
     (item) => item.category === product.category && item.id !== product.id,
   ).slice(0, 3);
   const handleAdd = () => {
-    addToCart(product.id);
-    if (quantity > 1) updateQuantity({ productId: product.id, quantity });
+    addToCart({ productId: product.id, quantity });
   };
 
   return (
@@ -74,8 +74,7 @@ export default function ProductDetailPage() {
           {product.badge ? (
             <span className="product-detail__badge">{product.badge}</span>
           ) : null}
-          <img src={product.image} alt={product.name} {...preview.imageHold} />
-          <button type="button" className="product-preview-button" aria-label={`Giữ để xem ảnh ${product.name}`} {...preview.imageHold} onClick={event => event.preventDefault()}><FiZoomIn aria-hidden="true" /> Giữ để xem</button>
+          <ProductGallery product={product} />
 
         </div>
         <div className="product-detail__content">
@@ -83,7 +82,7 @@ export default function ProductDetailPage() {
             {[product.categoryLabel, product.volume].filter(Boolean).join(" · ")}
           </p>
           <h1>{product.name}</h1>
-          <p className="product-detail__subtitle">{subtitle}</p>
+          {subtitle && subtitle !== product.name.trim() && <p className="product-detail__subtitle">{subtitle}</p>}
             {product.isDemo && <p className="flash-demo-note">Demo · Giá minh họa</p>}
             <div className="product-detail__price">
             <strong>{product.priceAvailable === false ? "Giá đang cập nhật" : price.format(product.price)}</strong>

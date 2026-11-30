@@ -44,12 +44,13 @@ export default function SiteLayout() {
   const cartOpen = useAtomValue(cartDrawerOpenAtom);
   const contentPreview = useAtomValue(contentPreviewAtom);
   const setCartOpen = useSetAtom(cartDrawerOpenAtom);
+  const contentReady = Boolean(content);
 
   useEffect(() => {
     const section = location.hash ? document.getElementById(location.hash.slice(1)) : null;
     if (section) section.scrollIntoView({ behavior: "instant", block: "start" });
     else window.scrollTo({ top: 0, behavior: "instant" });
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, contentReady]);
 
   useEffect(() => {
     if (menuOpen && !menuRef.current?.open) menuRef.current?.showModal();

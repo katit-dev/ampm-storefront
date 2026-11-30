@@ -23,7 +23,7 @@ export function catalogProducts(content: Pick<CmsContent, "products" | "productT
     if (!Number.isFinite(price) || price < 0) return [];
     const category = content.productTypes?.find(type => type.id === row.categoryId);
     return [{
-      id: row.id, isDemo: row.isDemo, slug: row.slug, name: row.name, shortName: row.shortName || "",
+      id: row.id, code: row.code, isDemo: row.isDemo, slug: row.slug, name: row.name, shortName: row.shortName || "",
       category: category?.code || "", categoryLabel: category?.name || "",
       skinTypes: row.suitableSkinTypes?.includes("\n")
         ? lines(row.suitableSkinTypes)
@@ -31,7 +31,7 @@ export function catalogProducts(content: Pick<CmsContent, "products" | "productT
       concern: row.concern || row.suitableSkinTypes || "", description: introduction(row.description),
       volume: variant.name || variant.packaging || "", price, priceAvailable,
       compareAtPrice: priceAvailable && listPrice > price ? listPrice : undefined,
-      image: row.imageUrl, cardImageTreatment: row.imageTreatment, badge: row.displayLabel || undefined, tone: getAmpmTone(row.name),
+      image: row.imageUrl, gallery: row.gallery, cardImageTreatment: row.imageTreatment || "poster", badge: row.displayLabel || undefined, tone: getAmpmTone(row.name),
       ingredients: lines(row.keyIngredients), fullIngredients: row.ingredients || "",
       benefits: lines(row.benefits), usageInstructions: row.usageInstructions || "",
       packaging: row.packagingDescription?.trim() || variant.packaging, precautions: row.precautions, storageInstructions: row.storageInstructions,
@@ -50,7 +50,7 @@ export function filterProducts(content: CmsContent, filters: ProductFilters = {}
     return (!filters.flashSaleId || campaignIds.has(product.id))
       && (!filters.category || filters.category === "all" || product.category === filters.category)
       && (!filters.collection || Boolean(collection && product.productLineId === collection.id))
-      && (!term || [product.name, product.shortName, product.concern].some(value => value.toLocaleLowerCase("vi").includes(term)))
+      && (!term || [product.code || "", product.name, product.shortName, product.concern].some(value => value.toLocaleLowerCase("vi").includes(term)))
       && (!filters.concern || product.concern === filters.concern)
       && (!filters.skinType || Boolean(product.skinTypes?.includes(filters.skinType)))
       && (!filters.bodyArea || product.bodyArea === filters.bodyArea)

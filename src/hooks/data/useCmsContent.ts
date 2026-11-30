@@ -27,7 +27,7 @@ export type CatalogProduct = {
   precautions?: string; storageInstructions?: string; manufacturer?: string; distributor?: string;
   packagingDescription?: string | null; manufacturerName?: string | null; countryOfOrigin?: string | null;
   importerDistributorName?: string | null; importerDistributorAddress?: string | null;
-  isFeatured?: boolean; isBestSeller?: boolean; publishedAt?: string | null; imageTreatment?: "poster"; imageUrl: string; variants: CatalogVariant[];
+  isFeatured?: boolean; isBestSeller?: boolean; publishedAt?: string | null; imageTreatment?: "poster"; imageUrl: string; gallery?: { url: string; alt?: string }[]; variants: CatalogVariant[];
 };
 export type FooterGroup = { id: string; title: string; links: { id: string; label: string; linkUrl: string; openInNewTab: boolean }[] };
 export type CmsPage = { title: string; slug: string; excerpt?: string | null; content: PageContent; publishedAt?: string | null };
@@ -119,7 +119,7 @@ export function useCmsContent(page: "home" | "shop") {
     refetchOnWindowFocus: true,
   });
 
-  const local = !previewEnabled && (!cmsEnabled || (query.isError && !query.data));
+  const local = !previewEnabled && !cmsEnabled;
   useFlashPriceUpdates(previewEnabled ? undefined : local ? localContent : query.data?.content);
 
   // A preview must wait for its snapshot instead of displaying published or local content.
@@ -129,7 +129,7 @@ export function useCmsContent(page: "home" | "shop") {
       : { ...query, data: undefined, isPending: true, isLoading: true, isError: false, isLocal: false };
   }
 
-  const isLocal = !cmsEnabled || (query.isError && !query.data);
+  const isLocal = !cmsEnabled;
   if (isLocal) {
     return { ...query, data: { content: localContent }, isPending: false, isLoading: false, isError: false, isLocal: true };
   }

@@ -19,6 +19,7 @@ export interface NewsArticle {
   }[];
   faqs: { question: string; answer: string }[];
   productIds: string[];
+  productCodes?: string[];
   sources: { title: string; url: string }[];
   note?: string;
 }
@@ -63,6 +64,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
       "ampm-b5-ghk-cu-serum",
       "ampm-arbutin-vc-serum",
     ],
+    productCodes: ["AMS001", "AMS002", "AMS003"],
     sources: [{ title: "Danh mục AMPM Skincare", url: "/cua-hang" }],
   },
 ];

@@ -7,16 +7,16 @@ import { ampmFooterGroups } from "@/data/ampm-footer";
 import { useCmsContent } from "@/hooks/data/useCmsContent";
 
 export default function SiteFooter() {
-  const { data } = useCmsContent("home");
+  const { data, isLocal } = useCmsContent("home");
   const badge = data?.content.footer;
   const cmsGroups = data?.content.footerGroups?.filter(group => group.links.length > 0) ?? [];
-  const groups = cmsGroups.length > 0 ? cmsGroups : ampmFooterGroups;
+  const groups = isLocal ? ampmFooterGroups : cmsGroups;
   return (
     <footer className="site-footer">
       <div className="container-wide ampm-footer">
         <div className="ampm-footer__brand">
           <Link to={PATHS.HOME} aria-label="AMPM Skincare - Trang chủ">
-            <BrandLogo />
+            <BrandLogo src={data?.content.header?.logoUrl || undefined} alt={data?.content.header?.logoAlt || "AMPM Skincare"} />
           </Link>
           <p>Chăm sóc làn da, từ sáng đến tối.</p>
           {(CONTACT.phone || CONTACT.email || CONTACT.address) && (

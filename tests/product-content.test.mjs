@@ -169,7 +169,7 @@ test("published API content is fetched once and reused across product hooks and 
   assert.equal(h.client.getQueryCache().getAll().length, 1);
 });
 
-test("first API failure falls back locally and can recover on retry", async t => {
+test("first API failure shows an error without substituting local products and can recover on retry", async t => {
   let offline = true;
   t.mock.method(globalThis, "fetch", async () => {
     if (offline) throw new TypeError("Offline");
@@ -178,13 +178,26 @@ test("first API failure falls back locally and can recover on retry", async t =>
   const h = await setup(t);
   h.render(() => h.hooks.useProducts());
   await assert.rejects(h.fetch(), /Offline/);
-  const fallback = h.render(() => h.hooks.useProducts());
-  assert.equal(fallback.isLocal, true);
-  assert.equal(fallback.isError, false);
-  assert.equal(fallback.data[0].name, "Local AMPM");
+  const failed = h.render(() => h.hooks.useProducts());
+  assert.equal(failed.isLocal, false);
+  assert.equal(failed.isError, true);
+  assert.equal(failed.data, undefined);
   offline = false;
   await h.fetch();
   assert.equal(h.render(() => h.hooks.useProducts()).data[0].name, "Recovered CMS");
+});
+
+test("published product galleries and poster presentation survive CMS mapping", async t => {
+  const published = content("Published AMPM");
+  published.products[0].gallery = [{ url: "https://images.test/one.png", alt: "Mặt trước" }, { url: "https://images.test/two.png", alt: "Mặt sau" }];
+  t.mock.method(globalThis, "fetch", async () => response(published));
+  const h = await setup(t);
+  h.render(() => h.hooks.useProducts());
+  await h.fetch();
+  const product = h.render(() => h.hooks.useProduct("serum-one")).data;
+  assert.deepEqual(product.gallery, published.products[0].gallery);
+  assert.equal(product.cardImageTreatment, "poster");
+  assert.equal(h.render(() => h.hooks.useProducts({ search: "serum-one" })).data.length, 1);
 });
 
 test("a failed background refresh preserves previously loaded CMS products", async t => {

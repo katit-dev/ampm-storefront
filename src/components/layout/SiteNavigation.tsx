@@ -72,7 +72,7 @@ export default function SiteNavigation({
     const isActive =
       pathname === location.pathname &&
       (!hash || location.hash === `#${hash}`) &&
-      ["category", "skin", "area"].every(
+      ["category", "skin", "area", "collection", "concern", "flashSale"].every(
         (key) => currentParams.get(key) === linkParams.get(key),
       );
     return (

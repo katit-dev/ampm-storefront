@@ -39,7 +39,7 @@ export default function NewsArticlePage() {
     );
   const category = getNewsCategory(article.category)!;
   const products = (catalog.data || []).filter((product) =>
-    article.productIds.includes(product.id),
+    article.productIds.includes(product.id) || Boolean(product.code && article.productCodes?.includes(product.code)),
   );
   const related = NEWS_ARTICLES.filter((item) => item.slug !== article.slug)
     .sort(

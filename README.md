@@ -36,7 +36,7 @@ VITE_CMS_SITE_CODE=ampm
 VITE_CMS_ADMIN_URL=http://localhost:5175
 ```
 
-CMS cần có site mã ampm và nội dung đã xuất bản. Danh sách, chi tiết, sản phẩm liên quan và giỏ hàng dùng chung nguồn dữ liệu CMS. Khi không cấu hình API hoặc lần tải đầu gặp lỗi, giao diện dùng danh mục local. Nếu đã tải thành công rồi mất kết nối, giao diện giữ nội dung CMS đã tải và tiếp tục thử cập nhật. API trả thành công với danh mục rỗng vẫn được giữ nguyên.
+CMS cần có site mã ampm và nội dung đã xuất bản. Danh sách, chi tiết, sản phẩm liên quan và giỏ hàng dùng chung nguồn dữ liệu CMS. Chỉ khi không cấu hình API, giao diện mới dùng danh mục local. Nếu lần tải CMS đầu gặp lỗi, giao diện báo lỗi và cho thử lại; không thay sản phẩm bằng dữ liệu local. Nếu đã tải thành công rồi mất kết nối, giao diện giữ nội dung CMS đã tải và tiếp tục thử cập nhật. API trả thành công với danh mục rỗng vẫn được giữ nguyên.
 
 Trong khung xem trước của CMS, storefront chờ và ưu tiên snapshot được CMS gửi sang, không gọi API nội dung công khai hoặc thay bằng catalog local. Các sản phẩm có trong snapshot được dùng thống nhất cho danh sách và chi tiết. Khả năng chỉnh bản nháp sản phẩm trong CMS là chức năng riêng của CMS; thay đổi này không bổ sung trình chỉnh sửa hoặc preview sản phẩm ở backend. Sản phẩm chưa có giá vẫn hiển thị **Giá đang cập nhật** và không cho thêm vào giỏ.
 

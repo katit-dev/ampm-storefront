@@ -4,6 +4,7 @@ export type ProductBodyArea = "hands" | "body";
 
 export interface Product {
   id: string;
+  code?: string;
   slug: string;
   name: string;
   shortName: string;
@@ -31,6 +32,7 @@ export interface Product {
   distributor?: string;
   compareAtPrice?: number;
   image: string;
+  gallery?: { url: string; alt?: string }[];
   cardImageTreatment?: "padded-mask" | "full-mask" | "poster";
   badge?: string;
   tone: string;

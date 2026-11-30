@@ -84,17 +84,19 @@ async function setup(t, { api = true } = {}) {
 }
 const response = (data, status = 200) => new Response(JSON.stringify(status === 200 ? { success: true, data } : { success: false, message: "Test error" }), { status, headers: { "Content-Type": "application/json" } });
 
-test("footer uses AMPM defaults for missing, empty or unusable CMS groups", async t => {
+test("published CMS footer keeps missing, empty or disabled groups hidden", async t => {
   const h = await setup(t);
   for (const groups of [undefined, [], [{ id: "empty", title: "Empty", links: [] }]]) {
     h.seedFooter(groups);
     const html = h.footer();
-    assert.match(html, /Khám phá/);
-    assert.match(html, /Cùng AMPM/);
-    assert.match(html, /href="\/cua-hang\?category=serum"/);
-    assert.match(html, /href="\/"[^>]*>Về AMPM<\/a>/);
-    assert.doesNotMatch(html, /#ve-ampm/);
+    assert.doesNotMatch(html, /Khám phá|Cùng AMPM|<nav /);
   }
+});
+
+test("local footer keeps AMPM navigation when no CMS is configured", async t => {
+  const h = await setup(t, { api: false });
+  assert.match(h.footer(), /Khám phá/);
+  assert.match(h.footer(), /Cùng AMPM/);
 });
 
 test("CMS footer replaces defaults while preserving AMPM identity and contact information", async t => {
