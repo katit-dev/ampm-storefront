@@ -4,6 +4,7 @@ import { FiMenu, FiPhone, FiSearch, FiShoppingBag, FiX } from "react-icons/fi";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import BrandLogo from "@/components/BrandLogo";
 import PicareSignature from "@/components/PicareSignature";
+import PicareLogo from "@/components/PicareLogo";
 import CartDrawer from "@/components/CartDrawer";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteNavigation from "@/components/layout/SiteNavigation";
@@ -75,9 +76,9 @@ export default function SiteLayout() {
               {announcement.partnerLogoUrl && (
                 <CmsLink
                   to={announcement.partnerLinkUrl || "#"}
-                  className={`picare-signature__mark${announcement.partnerLogoUrl.split("?")[0].endsWith("/7db24069-c674-4d32-afc2-3c3d80bc9d35.png") ? " picare-signature__mark--padded" : ""}`}
+                  className="picare-signature__link"
                 >
-                  <img src={announcement.partnerLogoUrl} alt={announcement.partnerLogoAlt || ""} />
+                  <PicareLogo src={announcement.partnerLogoUrl} alt={announcement.partnerLogoAlt || ""} />
                 </CmsLink>
               )}
             </span>
