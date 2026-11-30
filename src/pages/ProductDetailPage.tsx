@@ -10,6 +10,7 @@ import { Link, useParams } from "react-router-dom";
 import ProductCard from "@/components/ProductCard";
 import ProductFormulaTabs from "@/components/ProductFormulaTabs";
 import ProductGallery from "@/components/ProductGallery";
+import ProductIngredients from "@/components/ProductIngredients";
 import { useProductPreview } from "@/hooks/useProductPreview";
 import ExpandableText from "@/components/ExpandableText";
 import { PATHS } from "@/config/paths";
@@ -101,11 +102,7 @@ export default function ProductDetailPage() {
           </div>
           <ExpandableText key={product.id} text={product.description} collapsedLines={4} className="product-detail__description" />
 
-          <div className="ingredient-row">
-            {product.ingredients.map((ingredient) => (
-              <span key={ingredient}>{ingredient}</span>
-            ))}
-          </div>
+          <ProductIngredients key={product.id} ingredients={product.ingredients} />
 
           {product.benefits.length > 0 && <ul className="benefit-list">
             {product.benefits.map((benefit) => (

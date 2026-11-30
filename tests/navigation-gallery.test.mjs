@@ -33,3 +33,16 @@ test("gallery deduplicates the primary image and preserves all distinct CMS imag
   assert.match(html, /https:\/\/images.test\/back.png/);
   assert.doesNotMatch(renderToStaticMarkup(createElement(Gallery, { product: { ...product, image: "", gallery: [] } })), /<img/);
 });
+
+test("product ingredients keep only three items outside a closed disclosure", async t => {
+  const Ingredients = await load(t, "/src/components/ProductIngredients.tsx");
+  const items = Array.from({ length: 9 }, (_, index) => "Hoạt chất " + (index + 1));
+  const html = renderToStaticMarkup(createElement(Ingredients, { ingredients: items }));
+  const [initial, extra] = html.split("<details");
+  assert.equal((initial.match(/<span/g) || []).length, 3);
+  assert.match(extra, /Xem thêm 6 hoạt chất/);
+  assert.doesNotMatch(extra, /\sopen(?:=|\s|>)/);
+  assert.match(extra, /Hoạt chất 9/);
+  assert.doesNotMatch(renderToStaticMarkup(createElement(Ingredients, { ingredients: items.slice(0, 3) })), /<details/);
+  assert.equal(renderToStaticMarkup(createElement(Ingredients, { ingredients: ["", " "] })), "");
+});

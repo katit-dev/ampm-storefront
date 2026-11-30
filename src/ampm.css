@@ -562,6 +562,27 @@ select:focus-visible {
   border-radius: 6px;
   background: #f4f0fb;
 }
+.ingredient-row > span { max-width: 100%; overflow-wrap: anywhere; }
+.product-ingredients__more { margin-top: 8px; }
+.product-ingredients__more > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--green-dark);
+  font-size: .85rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.product-ingredients__more > summary::-webkit-details-marker { display: none; }
+.product-ingredients__more > summary:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 3px; }
+.product-ingredients__more .ingredient-row--extra { margin-top: 8px; }
+.product-ingredients__hide,
+.product-ingredients__more[open] .product-ingredients__show { display: none; }
+.product-ingredients__more[open] .product-ingredients__hide { display: inline; }
+.product-ingredients__more[open] > summary > svg { transform: rotate(180deg); }
 .formula-story__visual {
   min-height: 420px;
 }
