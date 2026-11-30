@@ -570,6 +570,7 @@ select:focus-visible {
   gap: 8px;
   width: fit-content;
   min-height: 44px;
+  padding-inline: 12px;
   color: var(--green-dark);
   font-size: .85rem;
   font-weight: 600;
